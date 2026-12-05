@@ -18,7 +18,7 @@ try {
  if(setting('APP_MODE')==='demo') reply(200,['demo'=>true,'message'=>'Тестовая отправка: данные проверены, заявка не сохранена и уведомления не отправлены.']);
  if(setting('APP_MODE')!=='production') throw new RuntimeException('configuration');
  $cfg=company();
- if(!$cfg['domain'] || str_contains($cfg['name'],'[') || str_contains($cfg['details'],'[')) throw new RuntimeException('configuration');
+ if(!$cfg['domain'] || trim($cfg['details'])==='' || str_contains($cfg['name'],'[') || str_contains($cfg['details'],'[')) throw new RuntimeException('configuration');
  $id=Banner\Leads::save(database(),$data,$_SERVER['REMOTE_ADDR']??'unknown',$cfg,setting('RATE_SALT'));
  reply(201,['id'=>$id,'message'=>'Заявка принята. Мы свяжемся с вами в рабочее время']);
 } catch(JsonException $e){reply(400,['message'=>'Некорректный формат запроса.']);

@@ -1,6 +1,6 @@
 from pathlib import Path
 from html.parser import HTMLParser
-import json, subprocess
+import json, re, subprocess
 R=Path(__file__).resolve().parents[1];P=R/'public'
 class Page(HTMLParser):
  def __init__(self):super().__init__();self.h1=0;self.links=[]
@@ -14,7 +14,13 @@ for f in P.rglob('*.html'):
   if link.startswith('/'):
    target=link.split('#')[0]
    assert not target or (P/target.lstrip('/')/'index.html').is_file(),(f,link)
-assert 'tel:' not in (P/'index.html').read_text()
+company=json.loads((R/'config/company.json').read_text())
+phone=re.sub(r'\D','',company['phone'])
+home=(P/'index.html').read_text()
+if re.fullmatch(r'7\d{10}',phone):
+ assert f'href="tel:+{phone}"' in home
+else:
+ assert 'href="tel:' not in home
 original=(R/'config/portfolio.json').read_text()
 has_published_works=any(work.get('published') for work in json.loads(original))
 assert ('/raboty/' in (P/'index.html').read_text()) == has_published_works

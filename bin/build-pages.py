@@ -32,10 +32,11 @@ for source in (root / 'public').rglob('*'):
         content = re.sub(r'<meta property="og:url"[^>]*>', '', content)
         content = content.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>')
         content = re.sub(r'(href|src)="/(?!/)', lambda m: m[1] + '="' + args.base, content)
+        content = re.sub(r'<p class="order-instructions">[^<]*</p>', '<p>Для консультации и расчёта стоимости позвоните в рабочее время.</p>', content)
         content = content.replace('<form id="callback">', '<div id="callback"><p class="notice">Это предпросмотр сайта. Форма отключена: заявки не сохраняются и уведомления не отправляются. Не вводите персональные данные.</p>')
         content = content.replace('</form>', '</div>')
         content = re.sub(r'<(input|textarea|button)\b', r'<\1 disabled', content)
-        content = content.replace('<main id="main">', '<main id="main"><div class="wrap"><p class="notice">Предпросмотр · данные компании временные · приём заявок отключён</p></div>')
+        content = content.replace('<main id="main">', '<main id="main"><div class="wrap"><p class="notice">Предпросмотр сайта · приём заявок отключён</p></div>')
         target.write_text(content)
     else:
         shutil.copyfile(source, target)
