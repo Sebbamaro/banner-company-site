@@ -21,13 +21,15 @@ for source in (root / 'public').rglob('*'):
     if not source.is_file():
         continue
     relative = source.relative_to(root / 'public')
-    if source.suffix.lower() not in {'.html', '.css', '.webp', '.avif', '.png', '.jpg', '.jpeg', '.svg'}:
+    if relative.as_posix() != 'assets/reviews.js' and source.suffix.lower() not in {'.html', '.css', '.webp', '.avif', '.png', '.jpg', '.jpeg', '.svg'}:
         continue
     target = output / relative
     target.parent.mkdir(parents=True, exist_ok=True)
     if source.suffix == '.html':
         content = source.read_text()
-        content = re.sub(r'<script\b[^>]*>.*?</script>', '', content, flags=re.S)
+        content = re.sub(r'<script\b[^>]*>.*?</script>',
+                         lambda match: match[0] if match[0] == '<script src="/assets/reviews.js" defer></script>' else '',
+                         content, flags=re.S)
         content = re.sub(r'<link rel="canonical"[^>]*>', '', content)
         content = re.sub(r'<meta property="og:url"[^>]*>', '', content)
         content = content.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>')
