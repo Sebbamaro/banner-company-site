@@ -27,11 +27,11 @@ if phone_link:
 if c['email']:
  contact_actions.append(f'<a class="button contact-email" href="mailto:{e(c["email"])}">Написать на почту</a>')
 contact_rows=[
- ('Телефон', f'<a href="tel:{phone_link}" data-goal="phone_click">{e(c["phone"])}</a>' if phone_link else e(c['phone'])),
- ('Адрес', e(c['address'] or c['city'])),
- ('График работы', e(c['hours'])),
+ ('phone', 'Телефон', f'<a href="tel:{phone_link}" data-goal="phone_click">{e(c["phone"])}</a>' if phone_link else e(c['phone'])),
+ ('location', 'Адрес', e(c['address'] or c['city'])),
+ ('hours', 'График работы', e(c['hours'])),
 ]
-contact_info=''.join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for label,value in contact_rows if value)
+contact_info=''.join(f'<div class="contact-{icon}"><dt>{label}</dt><dd>{value}</dd></div>' for icon,label,value in contact_rows if value)
 form=(f'<section class="section contact-section" id="zayavka"><div class="wrap contact-panel">'
       f'<div class="contact-copy"><h2>Обсудим ваш заказ</h2>'
       '<p>Пришлите фото места установки, примерные размеры и текст или логотип. Подскажем, что подойдёт для вашего объекта, и рассчитаем стоимость.</p>'

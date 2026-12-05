@@ -249,6 +249,26 @@ details p, details ul { max-width: 72ch; color: var(--muted); }
   color: var(--paper);
   overflow-wrap: anywhere;
 }
+.contact-info > div {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 12px;
+}
+.contact-info > div::before {
+  content: "";
+  grid-area: 1 / 1 / span 2;
+  box-sizing: border-box;
+  align-self: center;
+  width: 36px;
+  height: 36px;
+  border: 7px solid #294137;
+  border-radius: 9px;
+  background: #294137 url("contact-icons.png") no-repeat;
+  background-size: 66px 22px;
+  background-clip: padding-box;
+}
+.contact-info > .contact-location::before { background-position: -22px 0; }
+.contact-info > .contact-hours::before { background-position: -44px 0; }
 .contact-info > div + div { margin-top: 12px; padding-top: 12px; border-top: 1px solid #446052; }
 .contact-info dt { color: #c6d6c9; font-size: 13px; }
 .contact-info dd { margin: 2px 0 0; font-weight: 650; }
