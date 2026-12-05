@@ -289,30 +289,40 @@ nav a[aria-current="page"] { font-weight: 750; text-decoration: underline; }
 .reviews { background: var(--paper); }
 .reviews .section-head { margin-bottom: 20px; }
 .reviews .section-head h2 { margin-bottom: 0; }
-.review-actions, .review-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.review-actions > a { font-weight: 700; }
+.review-carousel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(6px, 1vw, 16px);
+}
+.review-controls { display: contents; }
 .review-controls[hidden] { display: none; }
 .review-controls button {
   display: grid;
   place-items: center;
-  width: 44px;
-  min-height: 44px;
+  grid-row: 1;
+  width: clamp(50px, 4vw, 64px);
+  height: clamp(50px, 4vw, 64px);
   padding: 0;
   background: var(--surface);
   border: 1px solid var(--line);
 }
-.review-controls button:hover { background: var(--accent); }
+.review-prev { grid-column: 1; }
+.review-next { grid-column: 3; }
+.review-controls button:not([aria-disabled="true"]):hover { background: var(--accent); }
 .review-controls button[aria-disabled="true"] { opacity: .5; cursor: default; }
 .review-controls button::before {
   content: "";
-  width: 9px;
-  height: 9px;
-  border-top: 2px solid;
-  border-right: 2px solid;
+  width: 13px;
+  height: 13px;
+  border-top: 3px solid;
+  border-right: 3px solid;
   transform: translateX(-2px) rotate(45deg);
 }
 .review-controls .review-prev::before { transform: translateX(2px) rotate(-135deg); }
 .review-track {
+  grid-area: 1 / 2;
+  min-width: 0;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - 36px) / 3);
@@ -320,9 +330,9 @@ nav a[aria-current="page"] { font-weight: 750; text-decoration: underline; }
   position: relative;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding-bottom: 12px;
-  scrollbar-color: #839781 var(--paper);
+  scrollbar-width: none;
 }
+.review-track::-webkit-scrollbar { display: none; }
 .review-track > .review-card { scroll-snap-align: start; }
 .review-card { display: flex; flex-direction: column; margin: 0; }
 .review-card .review-rating { color: #825308; letter-spacing: .14em; }

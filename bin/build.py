@@ -72,10 +72,11 @@ if reviews['reviews']:
   for i,review in enumerate(reviews['reviews'])
  )
  home+=(f'<section class="section reviews" id="otzyvy"><div class="wrap"><div class="section-head"><h2 id="reviews-title">Отзывы клиентов</h2>'
-        f'<div class="review-actions"><a href="{e(reviews["profile"])}">Все отзывы на Авито <span class="arrow-icon" aria-hidden="true"></span></a>'
+        f'<a href="{e(reviews["profile"])}">Все отзывы на Авито <span class="arrow-icon" aria-hidden="true"></span></a></div>'
+        '<div class="review-carousel">'
         '<div class="review-controls" hidden><button type="button" class="review-prev" aria-controls="review-track" aria-label="Предыдущий отзыв"></button>'
-        '<button type="button" class="review-next" aria-controls="review-track" aria-label="Следующий отзыв"></button></div></div></div>'
-        f'<div class="review-track" id="review-track" role="region" aria-labelledby="reviews-title" tabindex="0">{review_cards}</div></div>'
+        '<button type="button" class="review-next" aria-controls="review-track" aria-label="Следующий отзыв"></button></div>'
+        f'<div class="review-track" id="review-track" role="region" aria-labelledby="reviews-title" tabindex="0">{review_cards}</div></div></div>'
         '<script src="/assets/reviews.js" defer></script></section>')
 home+='''<section class="section process"><div class="wrap"><h2>Как проходит заказ</h2><ol class="steps"><li>Обсуждаем задачу и место размещения</li><li>Подбираем формат и рассчитываем стоимость</li><li>Готовим и согласовываем макет</li><li>Изготавливаем конструкцию</li><li>Монтируем на объекте по договорённости</li></ol></div></section>
 <section class="section"><div class="wrap"><h2>От чего зависит стоимость</h2><p>Стоимость рассчитываем для каждого заказа. На неё влияют размеры, материал, подсветка и условия установки. Перед началом работ согласуем стоимость, предоплату и условия гарантии на выполненные работы.</p></div></section>
