@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 R=Path(__file__).resolve().parents[1]; P=R/'public'
 stylesheet_version=hashlib.sha256((P/'assets/site.css').read_bytes()).hexdigest()[:16]
 c=json.loads((R/'config/company.json').read_text()); works=[w for w in json.loads((R/'config/portfolio.json').read_text()) if w.get('published')]
+reviews=json.loads((R/'config/reviews.json').read_text())
 e=lambda s:html.escape(str(s),quote=True)
 domain=c['domain'].rstrip('/')
 if domain and (urlparse(domain).scheme!='https' or not urlparse(domain).netloc):raise ValueError('domain must be an HTTPS origin')
@@ -42,7 +43,8 @@ def page(path,title,description,body,noindex=False):
  structured=''
  if '[' not in c['name']:
   structured='<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@type':'Organization','name':c['name'],'address':{'@type':'PostalAddress','addressLocality':c['city'],'streetAddress':c['address']},'telephone':phone_link},ensure_ascii=False).replace('<','\\u003c')+'</script>'
- nav_links=''.join(f'<a href="{u}"'+(' aria-current="page"' if path==u else '')+f'>{e(t)}</a>' for u,t in nav)
+ page_nav=nav[:-1]+[('/#otzyvy','Отзывы')]+nav[-1:] if reviews['reviews'] else nav
+ nav_links=''.join(f'<a href="{u}"'+(' aria-current="page"' if path==u else '')+f'>{e(t)}</a>' for u,t in page_nav)
  document=f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)} — {e(c['name'])}</title><meta name="description" content="{e(description)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="website"><meta property="og:locale" content="ru_RU">{structured}{canonical}{'<meta name="robots" content="noindex">' if noindex else ''}<link rel="stylesheet" href="/assets/site.css?v={stylesheet_version}"><script src="/assets/site.js" defer></script>{metrics}</head><body><a href="#main" class="skip">К содержимому</a><header><div class="wrap"><a class="brand" href="/">{e(c['name'])}</a><span>{f'<a href="tel:{phone_link}" data-goal="phone_click">{e(c["phone"])}</a>' if phone_link else e(c['phone'])}</span><a class="button header-cta" href="/#zayavka">Заказать звонок</a><nav aria-label="Основная навигация">{nav_links}</nav></div></header><main id="main">{body}</main><footer><div class="wrap"><span>{e(c['name'])} · {e(c['city'])}</span><a href="/politika/">Политика обработки данных</a><a href="/soglasie/">Согласие</a></div></footer></body></html>'''
  target=P/('index.html' if path=='/' else '404.html' if path=='/404.html' else path.strip('/')+'/index.html');target.parent.mkdir(parents=True,exist_ok=True);target.write_text(document)
 service_icons={'vyveski':'sign','svetovye-koroba':'lightbox','shtendery':'stand','izgotovlenie-bannerov':'banner','montazh-bannerov':'tools'}
@@ -62,6 +64,15 @@ if works:
 home='''<section class="hero-section"><div class="wrap hero"><div class="hero-copy"><p class="eyebrow">CITY</p><h1>Наружная реклама <em>под ключ</em></h1><p class="lead">Делаем вывески, объёмные буквы, световые короба, штендеры и баннеры в Нижнем Новгороде. Подберём материалы, подготовим макет и установим конструкцию по договорённости.</p><a class="button" href="#zayavka">Запросить расчёт</a></div>HERO_PHOTO</div></section>
 <section class="section"><div class="wrap"><h2>Что можно заказать</h2>CARDS<p class="service-note">Обсуждайте заказ напрямую с теми, кто его изготовит. Работаем с частными заказчиками, ИП и компаниями.</p></div></section>'''.replace('CITY',e(c['city'])).replace('HERO_PHOTO',hero_photo).replace('CARDS',cards)
 if works:home+='<section class="section portfolio"><div class="wrap"><div class="section-head"><h2>Примеры работ</h2><a href="/raboty/">Все работы <span class="arrow-icon" aria-hidden="true"></span></a></div>'+gallery()+'</div></section>'
+if reviews['reviews']:
+ review_cards=''.join(
+  f'<figure class="card review-card"><p class="review-rating"><span role="img" aria-label="Оценка {review["rating"]} из 5">{"★"*review["rating"]}</span></p>'
+  f'<blockquote><p>{e(review["text"])}</p></blockquote><figcaption>{e(review["author"])}</figcaption></figure>'
+  for review in reviews['reviews']
+ )
+ home+=(f'<section class="section reviews" id="otzyvy"><div class="wrap"><div class="section-head"><h2>Отзывы клиентов</h2>'
+        f'<a href="{e(reviews["profile"])}">Все отзывы на Авито <span class="arrow-icon" aria-hidden="true"></span></a></div>'
+        f'<div class="grid review-grid">{review_cards}</div></div></section>')
 home+='''<section class="section process"><div class="wrap"><h2>Как проходит заказ</h2><ol class="steps"><li>Обсуждаем задачу и место размещения</li><li>Подбираем формат и рассчитываем стоимость</li><li>Готовим и согласовываем макет</li><li>Изготавливаем конструкцию</li><li>Монтируем на объекте по договорённости</li></ol></div></section>
 <section class="section"><div class="wrap"><h2>От чего зависит стоимость</h2><p>Стоимость рассчитываем для каждого заказа. На неё влияют размеры, материал, подсветка и условия установки. Перед началом работ согласуем стоимость, предоплату и условия гарантии на выполненные работы.</p></div></section>
 <section class="section faq" id="voprosy"><div class="wrap"><h2>Вопросы перед заказом</h2>

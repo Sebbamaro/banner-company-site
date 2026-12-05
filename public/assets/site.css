@@ -285,3 +285,16 @@ nav a[aria-current="page"] { font-weight: 750; text-decoration: underline; }
 .arrow-icon::before, .arrow-icon::after { content: ""; position: absolute; }
 .arrow-icon::before { top: 1px; right: 1px; width: 7px; height: 7px; border-top: 2px solid; border-right: 2px solid; }
 .arrow-icon::after { top: 11px; left: 2px; width: 13px; border-top: 2px solid; transform-origin: left center; transform: rotate(-45deg); }
+
+.reviews { background: var(--paper); }
+.reviews .section-head { margin-bottom: 20px; }
+.reviews .section-head h2 { margin-bottom: 0; }
+.review-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.review-card { display: flex; flex-direction: column; margin: 0; }
+.review-card .review-rating { color: #825308; letter-spacing: .14em; }
+.review-card blockquote { margin: 14px 0 18px; }
+.review-card blockquote p { color: var(--ink); }
+.review-card figcaption { margin-top: auto; font-size: 15px; font-weight: 750; }
+
+@media (max-width: 850px) { .review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .review-grid { grid-template-columns: minmax(0, 1fr); } }
