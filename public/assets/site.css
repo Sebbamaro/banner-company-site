@@ -106,6 +106,55 @@ main > .wrap > .notice { margin: 9px 0; padding: 5px 0; background: none; color:
 .hero h1 { margin-bottom: 20px; }
 .hero h1 em { display: block; color: var(--accent); font-style: normal; }
 .hero .lead { color: #dce5db; margin: 0 0 24px; }
+.hero-work-carousel { position: relative; min-width: 0; }
+.hero-work-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: var(--radius);
+}
+.hero-work-track::-webkit-scrollbar { display: none; }
+.hero-work-track > .hero-photo { flex: 0 0 100%; scroll-snap-align: start; }
+.hero-work-track .hero-photo:focus-visible { outline-offset: -4px; }
+.hero-work-controls[hidden] { display: none; }
+.hero-work-controls button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  min-height: 46px;
+  padding: 0;
+  background: var(--dark);
+  color: white;
+  border: 1px solid #87978b;
+}
+.hero-work-controls button:hover { background: var(--accent); color: var(--ink); }
+.hero-work-prev { left: 12px; }
+.hero-work-next { right: 12px; }
+.hero-work-controls button::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-top: 2px solid;
+  border-right: 2px solid;
+  transform: translateX(-2px) rotate(45deg);
+}
+.hero-work-controls .hero-work-prev::before { transform: translateX(2px) rotate(-135deg); }
+.hero-work-position {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--dark);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+}
 .hero-photo {
   display: grid;
   align-items: end;
@@ -432,3 +481,11 @@ nav a[aria-current="page"] { font-weight: 750; text-decoration: underline; }
 
 @media (max-width: 850px) { .review-track { grid-auto-columns: calc((100% - 18px) / 2); } }
 @media (max-width: 560px) { .review-track { grid-auto-columns: 100%; } }
+
+
+.service-index { margin-bottom: 24px; }
+.service-index a { font-weight: 700; }
+.service-detail { scroll-margin-block-start: 20px; }
+.service-detail:first-child { grid-column: 1 / -1; }
+.service-detail h2 { font-size: clamp(26px, 3vw, 36px); }
+.service-detail h3 { margin: 20px 0 8px; font-size: 20px; }

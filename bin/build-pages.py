@@ -17,18 +17,20 @@ output = root / 'dist-pages'
 if output.exists():
     shutil.rmtree(output)
 output.mkdir()
+preview_scripts={'assets/reviews.js', 'assets/hero-works.js'}
+preview_script_tags={f'<script src="/{path}" defer></script>' for path in preview_scripts}
 for source in (root / 'public').rglob('*'):
     if not source.is_file():
         continue
     relative = source.relative_to(root / 'public')
-    if relative.as_posix() != 'assets/reviews.js' and source.suffix.lower() not in {'.html', '.css', '.webp', '.avif', '.png', '.jpg', '.jpeg', '.svg'}:
+    if relative.as_posix() not in preview_scripts and source.suffix.lower() not in {'.html', '.css', '.webp', '.avif', '.png', '.jpg', '.jpeg', '.svg'}:
         continue
     target = output / relative
     target.parent.mkdir(parents=True, exist_ok=True)
     if source.suffix == '.html':
         content = source.read_text()
         content = re.sub(r'<script\b[^>]*>.*?</script>',
-                         lambda match: match[0] if match[0] == '<script src="/assets/reviews.js" defer></script>' else '',
+                         lambda match: match[0] if match[0] in preview_script_tags else '',
                          content, flags=re.S)
         content = re.sub(r'<link rel="canonical"[^>]*>', '', content)
         content = re.sub(r'<meta property="og:url"[^>]*>', '', content)

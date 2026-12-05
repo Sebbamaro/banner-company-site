@@ -20,7 +20,8 @@ def contacts():
  email_html=f'<a href="mailto:{email}">{email}</a>' if email else ''
  rows=[phone_html, email_html, e(location), e(c['area']), e(c['hours'])]
  return '<div class="contact-list">'+''.join(f'<p>{row}</p>' for row in rows if row)+tg_html+'</div>'
-nav=[('/', 'Главная')]+[('/'+s['slug']+'/',s.get('nav_title',s['title'])) for s in c['services']]+([('/raboty/','Примеры работ')] if works else [])+[('/kontakty/','Контакты')]
+service_paths=['/'+service['slug']+'/' for service in c['services']]
+nav=[('/', 'Главная'),('/uslugi/','Услуги')]+([('/raboty/','Примеры работ')] if works else [])+[('/kontakty/','Контакты')]
 contact_actions=[]
 if phone_link:
  contact_actions.append(f'<a class="button contact-call" href="tel:{phone_link}" data-goal="phone_click">Позвонить <span class="arrow-icon" aria-hidden="true"></span></a>')
@@ -49,7 +50,7 @@ def gallery():
    imgs+=f'<img src="{e(path)}" alt="{e(im["alt"])}" width="{int(im["width"])}" height="{int(im["height"])}" loading="lazy" decoding="async">'
   out+=f'<article class="card gallery">{imgs}<h3>{e(w["title"])}</h3><p>{e(w["description"])}</p></article>'
  return '<div class="grid">'+out+'</div>'
-footer_services=''.join(f'<li><a href="/{e(service["slug"])}/">{e(service.get("nav_title",service["title"]))}</a></li>' for service in c['services'])
+footer_services=''.join(f'<li><a href="/uslugi/#{e(service["slug"])}">{e(service.get("nav_title",service["title"]))}</a></li>' for service in c['services'])
 footer_pages=([('/raboty/','Примеры работ')] if works else [])+([('/#otzyvy','Отзывы')] if reviews['reviews'] else [])+[('/kontakty/','Контакты')]
 footer_pages_html=''.join(f'<li><a href="{href}">{label}</a></li>' for href,label in footer_pages)
 footer=(f'<footer class="site-footer"><div class="wrap"><div class="footer-grid">'
@@ -68,23 +69,36 @@ def page(path,title,description,body,noindex=False):
  if '[' not in c['name']:
   structured='<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@type':'Organization','name':c['name'],'address':{'@type':'PostalAddress','addressLocality':c['city'],'streetAddress':c['address']},'telephone':phone_link},ensure_ascii=False).replace('<','\\u003c')+'</script>'
  page_nav=nav[:-1]+[('/#otzyvy','Отзывы')]+nav[-1:] if reviews['reviews'] else nav
- nav_links=''.join(f'<a href="{u}"'+(' aria-current="page"' if path==u else '')+f'>{e(t)}</a>' for u,t in page_nav)
+ nav_links=''.join(f'<a href="{u}"'+(' aria-current="page"' if path==u or (u=='/uslugi/' and path in service_paths) else '')+f'>{e(t)}</a>' for u,t in page_nav)
  document=f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)} — {e(c['name'])}</title><meta name="description" content="{e(description)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="website"><meta property="og:locale" content="ru_RU">{structured}{canonical}{'<meta name="robots" content="noindex">' if noindex else ''}<link rel="stylesheet" href="/assets/site.css?v={stylesheet_version}"><script src="/assets/site.js" defer></script>{metrics}</head><body id="top"><a href="#main" class="skip">К содержимому</a><header><div class="wrap"><a class="brand" href="/">{e(c['name'])}</a><span>{f'<a href="tel:{phone_link}" data-goal="phone_click">{e(c["phone"])}</a>' if phone_link else e(c['phone'])}</span><a class="button header-cta" href="/#zayavka">Заказать звонок</a><nav aria-label="Основная навигация">{nav_links}</nav></div></header><main id="main">{body}</main>{footer}</body></html>'''
  target=P/('index.html' if path=='/' else '404.html' if path=='/404.html' else path.strip('/')+'/index.html');target.parent.mkdir(parents=True,exist_ok=True);target.write_text(document)
 service_icons={'vyveski':'sign','svetovye-koroba':'lightbox','shtendery':'stand','izgotovlenie-bannerov':'banner','montazh-bannerov':'tools'}
 cards='<div class="grid service-grid">'+''.join(
  f'<article class="card service-card"><span class="service-icon icon-{service_icons.get(s["slug"],"sign")}" aria-hidden="true"></span>'
- f'<h3><a href="/{e(s["slug"])}/">{e(s["title"])} <span class="arrow-icon" aria-hidden="true"></span></a></h3>'
+ f'<h3><a href="/uslugi/#{e(s["slug"])}">{e(s["title"])} <span class="arrow-icon" aria-hidden="true"></span></a></h3>'
  f'<p>{e(s["description"])}</p></article>'
  for s in c['services']
 )+'</div>'
 hero_photo=''
 if works:
- featured=next((w for w in works if w['images'][0]['src'].endswith('/lifemed.webp')),works[0])
- photo=featured['images'][0]
- hero_photo=(f'<a class="hero-photo" href="/raboty/" aria-label="Смотреть примеры работ">'
-             f'<img src="{e(photo["src"])}" alt="{e(photo["alt"])}" width="{int(photo["width"])}" height="{int(photo["height"])}" fetchpriority="high">'
-             f'<span>{e(featured["title"])} <span class="arrow-icon" aria-hidden="true"></span></span></a>')
+ featured=next((work for work in works if work['images'][0]['src'].endswith('/lifemed.webp')),works[0])
+ featured_works=[featured]+[work for work in works if work is not featured]
+ slides=[]
+ for index,work in enumerate(featured_works):
+  photo=work['images'][0]
+  priority='fetchpriority="high"' if index==0 else 'loading="lazy" decoding="async"'
+  slides.append(
+   f'<a class="hero-photo" href="/raboty/" aria-label="{e(work["title"])} — все примеры работ">'
+   f'<img src="{e(photo["src"])}" alt="{e(photo["alt"])}" width="{int(photo["width"])}" height="{int(photo["height"])}" {priority}>'
+   f'<span>{e(work["title"])} <span class="arrow-icon" aria-hidden="true"></span></span></a>'
+  )
+ controls=''
+ if len(slides)>1:
+  controls=('<div class="hero-work-controls" hidden><button type="button" class="hero-work-prev" aria-controls="hero-work-track" aria-label="Предыдущий пример работы"></button>'
+            '<button type="button" class="hero-work-next" aria-controls="hero-work-track" aria-label="Следующий пример работы"></button>'
+            f'<span class="hero-work-position" aria-live="polite">1 / {len(slides)}</span></div><script src="/assets/hero-works.js" defer></script>')
+ hero_photo=(f'<div class="hero-work-carousel"><div class="hero-work-track" id="hero-work-track" role="region" aria-label="Примеры работ">'
+             f'{"".join(slides)}</div>{controls}</div>')
 home='''<section class="hero-section"><div class="wrap hero"><div class="hero-copy"><p class="eyebrow">CITY</p><h1>Наружная реклама <em>под ключ</em></h1><p class="lead">Делаем вывески, объёмные буквы, световые короба, штендеры и баннеры в Нижнем Новгороде. Подберём материалы, подготовим макет и установим конструкцию по договорённости.</p><a class="button" href="#zayavka">Запросить расчёт</a></div>HERO_PHOTO</div></section>
 <section class="section"><div class="wrap"><h2>Что можно заказать</h2>CARDS<p class="service-note">Обсуждайте заказ напрямую с теми, кто его изготовит. Работаем с частными заказчиками, ИП и компаниями.</p></div></section>'''.replace('CITY',e(c['city'])).replace('HERO_PHOTO',hero_photo).replace('CARDS',cards)
 if works:home+='<section class="section portfolio"><div class="wrap"><div class="section-head"><h2>Примеры работ</h2><a href="/raboty/">Все работы <span class="arrow-icon" aria-hidden="true"></span></a></div>'+gallery()+'</div></section>'
@@ -129,9 +143,19 @@ page('/','Наружная реклама под ключ в Нижнем Нов
 sign_options='''<h2>Какие вывески делаем</h2>
 <ul><li>Объёмные буквы с подсветкой и без неё.</li><li>Неоновые вывески.</li><li><a href="/svetovye-koroba/">Световые короба</a>.</li></ul>
 <h2>Из чего делаем вывески</h2><p>Используем акрил (оргстекло), ПВХ, композит и поликарбонат. Материал подбираем с учётом размера вывески, подсветки и места установки.</p>'''
+service_details=[]
 for s in c['services']:
  options=sign_options if s['slug']=='vyveski' else ''
  page('/'+s['slug']+'/',s['title'],s['description']+' Стоимость рассчитываем по вашему заказу.',f'<div class="wrap legal"><h1>{e(s["title"])}</h1><p class="lead">{e(s["description"])}</p>{options}<h2>Что нужно для расчёта</h2><p>{e(s.get("estimate","Расскажите о задаче, примерных размерах и месте размещения."))}</p><a class="button" href="#zayavka">Запросить расчёт</a></div>'+form)
+ service_details.append(
+  f'<article class="card service-detail" id="{e(s["slug"])}"><h2>{e(s["title"])}</h2><p>{e(s["description"])}</p>'
+  f'{options.replace("<h2>", "<h3>").replace("</h2>", "</h3>")}<h3>Что нужно для расчёта</h3>'
+  f'<p>{e(s.get("estimate","Расскажите о задаче, примерных размерах и месте размещения."))}</p></article>'
+ )
+service_index=''.join(f'<a href="#{e(s["slug"])}">{e(s.get("nav_title",s["title"]))}</a>' for s in c['services'])
+page('/uslugi/','Услуги','Вывески, световые короба, штендеры, баннеры и монтаж наружной рекламы в Нижнем Новгороде.',
+     f'<div class="wrap section"><h1>Услуги</h1><nav class="service-index" aria-label="Услуги на странице">{service_index}</nav>'
+     f'<div class="grid service-details">{"".join(service_details)}</div></div>'+form)
 details=f'<h2>Реквизиты</h2><p>{e(c["details"])}</p>' if c['details'] else ''
 page('/kontakty/','Контакты','Телефон, адрес и график работы ReStart в Нижнем Новгороде.',f'<div class="wrap legal"><h1>Контакты ReStart</h1><p class="lead">Позвоните или напишите на почту, чтобы обсудить заказ. Для расчёта пришлите фото места установки, примерные размеры и текст или логотип.</p>{contacts()}{details}</div>'+form)
 for slug,title,content in [('politika','Политика обработки персональных данных','''<h2>Оператор и цели</h2><p>Оператор: DETAILS. Адрес: ADDRESS. Контакт для обращений: EMAIL. Данные обрабатываются для обратного звонка, обсуждения и исполнения заказа.</p><h2>Состав данных и операции</h2><p>Имя (при указании), телефон, комментарий, страница и рекламные метки, время и версия согласия. Операции: сбор, запись, хранение, использование для связи, удаление. Технический ограничитель частоты использует временный хеш сетевого адреса.</p><h2>Хранение и получатели</h2><p>До утверждения политики оператор укажет место размещения базы, срок хранения и перечень сервисов, которым поручена обработка данных. В технических уведомлениях Telegram предусмотрены номер заявки и статус письма.</p><h2>Права и обращения</h2><p>Для доступа, уточнения, удаления данных или отзыва согласия обратитесь к оператору по указанному контакту. Оператор рассматривает обращения в применимые законные сроки. После достижения цели данные удаляются, если нет иного законного основания хранения.</p>'''),('soglasie','Согласие на обработку персональных данных','''<p>Я добровольно даю оператору DETAILS, адрес ADDRESS, согласие на обработку указанных мною имени, телефона и комментария, а также страницы отправки, рекламных меток и сведений о согласии для обратной связи и обсуждения заказа.</p><p>Разрешённые действия: сбор, запись, хранение, использование для связи, уточнение и удаление с применением средств автоматизации. Сведения о получателях данных и условиях обработки оператор укажет перед запуском формы.</p><p>Срок действия согласия оператор определит перед запуском формы. Отозвать согласие можно обращением на EMAIL. Порядок прекращения обработки и удаления определяется применимыми требованиями и иными законными основаниями.</p>''')]:
@@ -145,7 +169,7 @@ for slug,title,content in [('politika','Политика обработки пе
 if works:page('/raboty/','Примеры работ','Фотографии вывесок и других рекламных конструкций ReStart.','<div class="wrap section"><h1>Примеры работ</h1><p class="lead">Посмотрите, как выглядят световые вывески, объёмные буквы и рекламные таблички ReStart.</p>'+gallery()+'</div>')
 elif (P/'raboty/index.html').exists():(P/'raboty/index.html').unlink()
 page('/404.html','Страница не найдена','Запрошенная страница не найдена.','<div class="wrap legal"><h1>Страница не найдена</h1><a class="button" href="/">На главную</a></div>',True)
-paths=[u for u,t in nav]+['/politika/','/soglasie/']
+paths=[u for u,t in nav]+service_paths+['/politika/','/soglasie/']
 (P/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+(''.join('<url><loc>'+e(domain+p)+'</loc></url>' for p in paths) if domain else '')+'</urlset>')
 (P/'robots.txt').write_text('User-agent: *\n'+('Allow: /\nDisallow: /api/\nSitemap: '+domain+'/sitemap.xml\n' if domain else 'Disallow: /\n'))
 print('Static pages generated; '+('domain configured' if domain else 'indexing disabled until domain is configured'))
