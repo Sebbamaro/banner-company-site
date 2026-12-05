@@ -34,9 +34,7 @@ for source in (root / 'public').rglob('*'):
         content = re.sub(r'<meta property="og:url"[^>]*>', '', content)
         content = content.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>')
         content = re.sub(r'(href|src)="/(?!/)', lambda m: m[1] + '="' + args.base, content)
-        content = re.sub(r'<p class="order-instructions">[^<]*</p>', '<p>Для консультации и расчёта стоимости позвоните в рабочее время.</p>', content)
-        content = re.sub(r'<form id="callback">.*?</form>', '', content, flags=re.S)
-        content = content.replace('class="wrap form-layout"', 'class="wrap"')
+        content = re.sub(r'<form\b[^>]*\bid="callback"[^>]*>.*?</form>', '', content, flags=re.S)
         phone = re.search(r'href="(tel:\+7\d{10})"', content)
         if phone:
             content = re.sub(r'href="(?:' + re.escape(args.base) + r')?#zayavka"[^>]*>[^<]+</a>',

@@ -21,7 +21,22 @@ def contacts():
  rows=[phone_html, email_html, e(location), e(c['area']), e(c['hours'])]
  return '<div class="contact-list">'+''.join(f'<p>{row}</p>' for row in rows if row)+tg_html+'</div>'
 nav=[('/', 'Главная')]+[('/'+s['slug']+'/',s.get('nav_title',s['title'])) for s in c['services']]+([('/raboty/','Примеры работ')] if works else [])+[('/kontakty/','Контакты')]
-form='''<section class="section contact-section" id="zayavka"><div class="wrap form-layout"><div><h2>Обсудим ваш заказ</h2><p class="order-instructions">Оставьте номер телефона и расскажите, что нужно изготовить. Заявки через сайт принимаем круглосуточно, перезваниваем в рабочее время.</p>CONTACTS</div><form id="callback"><label class="field">Имя <span class="muted">· необязательно</span><input name="name" maxlength="100" autocomplete="given-name" aria-describedby="name-error"><span class="error" id="name-error" data-error="name"></span></label><label class="field">Телефон<input name="phone" type="tel" required maxlength="40" autocomplete="tel" placeholder="+7 (___) ___-__-__" aria-describedby="phone-error"><span class="error" id="phone-error" data-error="phone"></span></label><label class="field">Что нужно изготовить? <span class="muted">· необязательно</span><textarea name="comment" maxlength="1000" rows="4" aria-describedby="comment-error"></textarea><span class="error" id="comment-error" data-error="comment"></span></label><label class="hp" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label><label class="check"><input type="checkbox" name="consent" required aria-describedby="consent-error"><span>Я даю <a href="/soglasie/">согласие на обработку персональных данных</a>. <a href="/politika/">Политика обработки</a>.</span></label><p class="error" id="consent-error" data-error="consent"></p><button type="submit">Заказать звонок</button><p class="status" role="status" aria-live="polite"></p></form></div></section>'''.replace('CONTACTS',contacts())
+contact_actions=[]
+if phone_link:
+ contact_actions.append(f'<a class="button contact-call" href="tel:{phone_link}" data-goal="phone_click">Позвонить <span class="arrow-icon" aria-hidden="true"></span></a>')
+if c['email']:
+ contact_actions.append(f'<a class="button contact-email" href="mailto:{e(c["email"])}">Написать на почту</a>')
+contact_rows=[
+ ('Телефон', f'<a href="tel:{phone_link}" data-goal="phone_click">{e(c["phone"])}</a>' if phone_link else e(c['phone'])),
+ ('Адрес', e(c['address'] or c['city'])),
+ ('График работы', e(c['hours'])),
+]
+contact_info=''.join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for label,value in contact_rows if value)
+form=(f'<section class="section contact-section" id="zayavka"><div class="wrap contact-panel">'
+      f'<div class="contact-copy"><h2>Обсудим ваш заказ</h2>'
+      '<p>Пришлите фото места установки, примерные размеры и текст или логотип. Подскажем, что подойдёт для вашего объекта, и рассчитаем стоимость.</p>'
+      f'<div class="contact-actions">{"".join(contact_actions)}</div></div><dl class="contact-info">{contact_info}</dl></div>'
+      '''<form class="wrap contact-form" id="callback"><h3>Заказать обратный звонок</h3><p>Оставьте номер телефона. Заявки принимаем круглосуточно, перезваниваем в рабочее время.</p><label class="field">Имя <span class="muted">· необязательно</span><input name="name" maxlength="100" autocomplete="given-name" aria-describedby="name-error"><span class="error" id="name-error" data-error="name"></span></label><label class="field">Телефон<input name="phone" type="tel" required maxlength="40" autocomplete="tel" placeholder="+7 (___) ___-__-__" aria-describedby="phone-error"><span class="error" id="phone-error" data-error="phone"></span></label><label class="field">Что нужно изготовить? <span class="muted">· необязательно</span><textarea name="comment" maxlength="1000" rows="4" aria-describedby="comment-error"></textarea><span class="error" id="comment-error" data-error="comment"></span></label><label class="hp" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label><label class="check"><input type="checkbox" name="consent" required aria-describedby="consent-error"><span>Я даю <a href="/soglasie/">согласие на обработку персональных данных</a>. <a href="/politika/">Политика обработки</a>.</span></label><p class="error" id="consent-error" data-error="consent"></p><button type="submit">Заказать звонок</button><p class="status" role="status" aria-live="polite"></p></form></section>''')
 if phone_link:
  form=form.replace('</form>',f'<p>Если отправка недоступна, <a href="tel:{phone_link}" data-goal="phone_click">позвоните нам</a>.</p></form>')
 def gallery():
@@ -34,6 +49,15 @@ def gallery():
    imgs+=f'<img src="{e(path)}" alt="{e(im["alt"])}" width="{int(im["width"])}" height="{int(im["height"])}" loading="lazy" decoding="async">'
   out+=f'<article class="card gallery">{imgs}<h3>{e(w["title"])}</h3><p>{e(w["description"])}</p></article>'
  return '<div class="grid">'+out+'</div>'
+footer_services=''.join(f'<li><a href="/{e(service["slug"])}/">{e(service.get("nav_title",service["title"]))}</a></li>' for service in c['services'])
+footer_pages=([('/raboty/','Примеры работ')] if works else [])+([('/#otzyvy','Отзывы')] if reviews['reviews'] else [])+[('/kontakty/','Контакты')]
+footer_pages_html=''.join(f'<li><a href="{href}">{label}</a></li>' for href,label in footer_pages)
+footer=(f'<footer class="site-footer"><div class="wrap"><div class="footer-grid">'
+        f'<div class="footer-brand"><a class="brand" href="/">{e(c["name"])}</a><p>Наружная реклама в Нижнем Новгороде</p></div>'
+        f'<nav class="footer-nav" aria-label="Услуги в подвале сайта"><h2>Услуги</h2><ul>{footer_services}</ul></nav>'
+        f'<nav class="footer-nav" aria-label="Разделы в подвале сайта"><h2>Компания</h2><ul>{footer_pages_html}</ul></nav></div>'
+        '<div class="footer-bottom"><div class="footer-legal"><a href="/politika/">Политика обработки данных</a><a href="/soglasie/">Согласие</a></div>'
+        '<a class="footer-top" href="#top">Наверх <span aria-hidden="true">↑</span></a></div></div></footer>')
 def page(path,title,description,body,noindex=False):
  canonical=f'<link rel="canonical" href="{e(domain+path)}"><meta property="og:url" content="{e(domain+path)}">' if domain else ''
  metrics=''
@@ -45,7 +69,7 @@ def page(path,title,description,body,noindex=False):
   structured='<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@type':'Organization','name':c['name'],'address':{'@type':'PostalAddress','addressLocality':c['city'],'streetAddress':c['address']},'telephone':phone_link},ensure_ascii=False).replace('<','\\u003c')+'</script>'
  page_nav=nav[:-1]+[('/#otzyvy','Отзывы')]+nav[-1:] if reviews['reviews'] else nav
  nav_links=''.join(f'<a href="{u}"'+(' aria-current="page"' if path==u else '')+f'>{e(t)}</a>' for u,t in page_nav)
- document=f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)} — {e(c['name'])}</title><meta name="description" content="{e(description)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="website"><meta property="og:locale" content="ru_RU">{structured}{canonical}{'<meta name="robots" content="noindex">' if noindex else ''}<link rel="stylesheet" href="/assets/site.css?v={stylesheet_version}"><script src="/assets/site.js" defer></script>{metrics}</head><body><a href="#main" class="skip">К содержимому</a><header><div class="wrap"><a class="brand" href="/">{e(c['name'])}</a><span>{f'<a href="tel:{phone_link}" data-goal="phone_click">{e(c["phone"])}</a>' if phone_link else e(c['phone'])}</span><a class="button header-cta" href="/#zayavka">Заказать звонок</a><nav aria-label="Основная навигация">{nav_links}</nav></div></header><main id="main">{body}</main><footer><div class="wrap"><span>{e(c['name'])} · {e(c['city'])}</span><a href="/politika/">Политика обработки данных</a><a href="/soglasie/">Согласие</a></div></footer></body></html>'''
+ document=f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)} — {e(c['name'])}</title><meta name="description" content="{e(description)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="website"><meta property="og:locale" content="ru_RU">{structured}{canonical}{'<meta name="robots" content="noindex">' if noindex else ''}<link rel="stylesheet" href="/assets/site.css?v={stylesheet_version}"><script src="/assets/site.js" defer></script>{metrics}</head><body id="top"><a href="#main" class="skip">К содержимому</a><header><div class="wrap"><a class="brand" href="/">{e(c['name'])}</a><span>{f'<a href="tel:{phone_link}" data-goal="phone_click">{e(c["phone"])}</a>' if phone_link else e(c['phone'])}</span><a class="button header-cta" href="/#zayavka">Заказать звонок</a><nav aria-label="Основная навигация">{nav_links}</nav></div></header><main id="main">{body}</main>{footer}</body></html>'''
  target=P/('index.html' if path=='/' else '404.html' if path=='/404.html' else path.strip('/')+'/index.html');target.parent.mkdir(parents=True,exist_ok=True);target.write_text(document)
 service_icons={'vyveski':'sign','svetovye-koroba':'lightbox','shtendery':'stand','izgotovlenie-bannerov':'banner','montazh-bannerov':'tools'}
 cards='<div class="grid service-grid">'+''.join(
