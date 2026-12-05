@@ -115,6 +115,8 @@ main > .wrap > .notice { margin: 9px 0; padding: 5px 0; background: none; color:
   border-radius: var(--radius);
   overflow: hidden;
   color: #fff;
+  min-width: 0;
+  max-width: 100%;
   text-decoration: none;
   background: #23392d;
 }
@@ -239,6 +241,11 @@ footer { padding-block: 30px; background: var(--dark); color: var(--paper); font
 footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
 footer a:hover { color: var(--accent); }
 
+@media (min-width: 1600px) {
+  .wrap { width: min(1380px, calc(100% - 112px)); }
+  .hero { padding-block: 60px; }
+  .hero-photo { aspect-ratio: 4 / 3; }
+}
 @media (max-width: 850px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .hero h1 { text-wrap: wrap; max-width: 13ch; }

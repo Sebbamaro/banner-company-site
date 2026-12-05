@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Build static pages from shared configuration; no Node runtime required."""
+import hashlib
 import json, html, re
 from pathlib import Path
 from urllib.parse import urlparse
 R=Path(__file__).resolve().parents[1]; P=R/'public'
+stylesheet_version=hashlib.sha256((P/'assets/site.css').read_bytes()).hexdigest()[:16]
 c=json.loads((R/'config/company.json').read_text()); works=[w for w in json.loads((R/'config/portfolio.json').read_text()) if w.get('published')]
 e=lambda s:html.escape(str(s),quote=True)
 domain=c['domain'].rstrip('/')
@@ -41,7 +43,7 @@ def page(path,title,description,body,noindex=False):
  if '[' not in c['name']:
   structured='<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@type':'Organization','name':c['name'],'address':{'@type':'PostalAddress','addressLocality':c['city'],'streetAddress':c['address']},'telephone':phone_link},ensure_ascii=False).replace('<','\\u003c')+'</script>'
  nav_links=''.join(f'<a href="{u}"'+(' aria-current="page"' if path==u else '')+f'>{e(t)}</a>' for u,t in nav)
- document=f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)} — {e(c['name'])}</title><meta name="description" content="{e(description)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="website"><meta property="og:locale" content="ru_RU">{structured}{canonical}{'<meta name="robots" content="noindex">' if noindex else ''}<link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script>{metrics}</head><body><a href="#main" class="skip">К содержимому</a><header><div class="wrap"><a class="brand" href="/">{e(c['name'])}</a><span>{f'<a href="tel:{phone_link}" data-goal="phone_click">{e(c["phone"])}</a>' if phone_link else e(c['phone'])}</span><a class="button header-cta" href="/#zayavka">Заказать звонок</a><nav aria-label="Основная навигация">{nav_links}</nav></div></header><main id="main">{body}</main><footer><div class="wrap"><span>{e(c['name'])} · {e(c['city'])}</span><a href="/politika/">Политика обработки данных</a><a href="/soglasie/">Согласие</a></div></footer></body></html>'''
+ document=f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)} — {e(c['name'])}</title><meta name="description" content="{e(description)}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="website"><meta property="og:locale" content="ru_RU">{structured}{canonical}{'<meta name="robots" content="noindex">' if noindex else ''}<link rel="stylesheet" href="/assets/site.css?v={stylesheet_version}"><script src="/assets/site.js" defer></script>{metrics}</head><body><a href="#main" class="skip">К содержимому</a><header><div class="wrap"><a class="brand" href="/">{e(c['name'])}</a><span>{f'<a href="tel:{phone_link}" data-goal="phone_click">{e(c["phone"])}</a>' if phone_link else e(c['phone'])}</span><a class="button header-cta" href="/#zayavka">Заказать звонок</a><nav aria-label="Основная навигация">{nav_links}</nav></div></header><main id="main">{body}</main><footer><div class="wrap"><span>{e(c['name'])} · {e(c['city'])}</span><a href="/politika/">Политика обработки данных</a><a href="/soglasie/">Согласие</a></div></footer></body></html>'''
  target=P/('index.html' if path=='/' else '404.html' if path=='/404.html' else path.strip('/')+'/index.html');target.parent.mkdir(parents=True,exist_ok=True);target.write_text(document)
 service_icons={'vyveski':'sign','svetovye-koroba':'lightbox','shtendery':'stand','izgotovlenie-bannerov':'banner','montazh-bannerov':'tools'}
 cards='<div class="grid service-grid">'+''.join(
