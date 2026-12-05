@@ -298,12 +298,13 @@ details p, details ul { max-width: 72ch; color: var(--muted); }
   color: var(--paper);
   overflow-wrap: anywhere;
 }
-.contact-info > div {
+.contact-info dl { margin: 0; }
+.contact-info dl > div {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr);
   column-gap: 12px;
 }
-.contact-info > div::before {
+.contact-info dl > div::before {
   content: "";
   grid-area: 1 / 1 / span 2;
   box-sizing: border-box;
@@ -316,9 +317,20 @@ details p, details ul { max-width: 72ch; color: var(--muted); }
   background-size: 66px 22px;
   background-clip: padding-box;
 }
-.contact-info > .contact-location::before { background-position: -22px 0; }
-.contact-info > .contact-hours::before { background-position: -44px 0; }
-.contact-info > div + div { margin-top: 12px; padding-top: 12px; border-top: 1px solid #446052; }
+.contact-info dl > .contact-location::before { background-position: -22px 0; }
+.contact-info dl > .contact-hours::before { background-position: -44px 0; }
+.contact-info dl > .contact-mail::before {
+  content: "@";
+  display: grid;
+  place-items: center;
+  background-image: none;
+  color: var(--accent);
+  font-weight: 750;
+  line-height: 1;
+}
+.contact-info .contact-mail a { font-size: inherit; }
+
+.contact-info dl > div + div { margin-top: 12px; padding-top: 12px; border-top: 1px solid #446052; }
 .contact-info dt { color: #c6d6c9; font-size: 13px; }
 .contact-info dd { margin: 2px 0 0; font-weight: 650; }
 .contact-info a { font-size: clamp(17px, 1.6vw, 25px); }
@@ -510,7 +522,9 @@ nav a[aria-current="page"] { font-weight: 750; text-decoration: underline; }
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #446052;
 }
 .contact-channel {
   display: grid;
@@ -518,10 +532,10 @@ nav a[aria-current="page"] { font-weight: 750; text-decoration: underline; }
   width: 52px;
   min-height: 52px;
   padding: 0;
-  border: 1px solid var(--ink);
+  border: 1px solid #577168;
   border-radius: 50%;
-  background: var(--surface);
+  background: #294137;
 }
-.contact-channel:not(:disabled):hover { background: #edf9bd; }
+.contact-channel:not(:disabled):hover { background: #385648; }
 .contact-channel:disabled { opacity: 1; cursor: default; }
 .channel-icon { display: block; width: 30px; height: 30px; object-fit: contain; }

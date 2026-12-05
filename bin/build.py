@@ -33,7 +33,6 @@ contact_rows=[
  ('location', 'Адрес', e(c['address'] or c['city'])),
  ('hours', 'График работы', e(c['hours'])),
 ]
-contact_info=''.join(f'<div class="contact-{icon}"><dt>{label}</dt><dd>{value}</dd></div>' for icon,label,value in contact_rows if value)
 callback_form='''<form class="wrap contact-form" id="callback" method="post" action="/api/callback.php" aria-labelledby="callback-title" tabindex="-1"><h3 id="callback-title">Оставить заявку</h3><p>Укажите телефон для связи. Если знаете примерные размеры и место установки, добавьте их в описание. Перезвоним в рабочее время.</p><label class="field">Имя <span class="muted">· необязательно</span><input name="name" maxlength="100" autocomplete="given-name" aria-describedby="name-error"><span class="error" id="name-error" data-error="name"></span></label><label class="field">Телефон<input name="phone" type="tel" required maxlength="40" autocomplete="tel" placeholder="+7 (___) ___-__-__" aria-describedby="phone-error"><span class="error" id="phone-error" data-error="phone"></span></label><label class="field">Что нужно изготовить? <span class="muted">· необязательно</span><textarea name="comment" maxlength="1000" rows="4" aria-describedby="comment-error"></textarea><span class="error" id="comment-error" data-error="comment"></span></label><label class="hp" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label><label class="check"><input type="checkbox" name="consent" required aria-describedby="consent-error"><span>Я даю <a href="/soglasie/">согласие на обработку персональных данных</a>. <a href="/politika/">Политика обработки</a>.</span></label><p class="error" id="consent-error" data-error="consent"></p><button type="submit">Отправить заявку</button><p class="status" role="status" aria-live="polite"></p></form>'''
 if phone_link:
  callback_form=callback_form.replace('</form>',f'<p>Если отправка недоступна, <a href="tel:{phone_link}" data-goal="phone_click">позвоните нам</a>.</p></form>')
@@ -41,11 +40,16 @@ def contact_section(heading, description, *, page_heading=False, extra=''):
  tag='h1' if page_heading else 'h2'
  section_class=' contact-page' if page_heading else ''
  request='' if page_heading else contact_request
- actions=f'<div class="contact-actions">{request}{"".join(contact_actions)}</div>{extra}'
+ actions=f'<div class="contact-actions">{request}{"".join(contact_actions)}</div>'
+ rows=contact_rows.copy()
+ if page_heading and c['email']:
+  email=e(c['email'])
+  rows.insert(1, ('mail', 'Почта', f'<a href="mailto:{email}">{email}</a>'))
+ contact_info=''.join(f'<div class="contact-{icon}"><dt>{label}</dt><dd>{value}</dd></div>' for icon,label,value in rows if value)
  return (f'<section class="section contact-section{section_class}" id="zayavka"><div class="wrap contact-panel">'
          f'<div class="contact-copy"><{tag}>{e(heading)}</{tag}><p>{e(description)}</p>'
          f'{actions}</div>'
-         f'<dl class="contact-info">{contact_info}</dl></div>{callback_form}</section>')
+         f'<div class="contact-info"><dl>{contact_info}</dl>{extra}</div></div>{callback_form}</section>')
 
 form=contact_section('Обсудим ваш заказ',
                      'Расскажите, что нужно изготовить и где будет размещена реклама. Подскажем, что подойдёт для вашего объекта, и рассчитаем стоимость.')
