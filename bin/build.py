@@ -39,9 +39,10 @@ if phone_link:
 def contact_section(heading, description, *, page_heading=False, extra=''):
  tag='h1' if page_heading else 'h2'
  section_class=' contact-page' if page_heading else ''
+ actions=extra if page_heading else f'<div class="contact-actions">{"".join(contact_actions)}</div>'
  return (f'<section class="section contact-section{section_class}" id="zayavka"><div class="wrap contact-panel">'
          f'<div class="contact-copy"><{tag}>{e(heading)}</{tag}><p>{e(description)}</p>'
-         f'<div class="contact-actions">{"".join(contact_actions)}</div>{extra}</div>'
+         f'{actions}</div>'
          f'<dl class="contact-info">{contact_info}</dl></div>{callback_form}</section>')
 
 form=contact_section('Обсудим ваш заказ',
@@ -166,12 +167,15 @@ channel_links=[]
 for icon,label,url,hostname in (
  ('max','MAX',c.get('max',''),'max.ru'),
  ('telegram','Telegram',c['telegram'],'t.me'),
- ('avito','Авито',reviews['profile'],'www.avito.ru'),
+ ('avito','Авито',c.get('avito',''),'www.avito.ru'),
 ):
  parsed=urlparse(url)
+ glyph=f'<span class="channel-icon channel-{icon}" aria-hidden="true"></span>'
  if parsed.scheme=='https' and parsed.netloc==hostname and parsed.path.strip('/'):
-  channel_links.append(f'<a class="contact-channel" href="{e(url)}"><span class="channel-icon channel-{icon}" aria-hidden="true"></span>{label}</a>')
-channels='<div class="contact-channels" aria-label="Другие способы связи">' + ''.join(channel_links) + '</div>' if channel_links else ''
+  channel_links.append(f'<a class="contact-channel" href="{e(url)}" aria-label="{label}">{glyph}</a>')
+ else:
+  channel_links.append(f'<button class="contact-channel" type="button" aria-label="{label}" disabled>{glyph}</button>')
+channels='<div class="contact-channels" role="group" aria-label="Мессенджеры и Авито">' + ''.join(channel_links) + '</div>'
 details=f'<div class="wrap legal"><h2>Реквизиты</h2><p>{e(c["details"])}</p></div>' if c['details'] else ''
 contact_page=contact_section('Контакты ReStart',
     'Обсудим вывеску, баннер или монтаж. Для расчёта пригодятся фото места установки, примерные размеры и текст или логотип.',

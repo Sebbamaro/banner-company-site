@@ -513,19 +513,17 @@ nav a[aria-current="page"] { font-weight: 750; text-decoration: underline; }
   margin-top: 20px;
 }
 .contact-channel {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 6px 12px 6px 9px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  min-height: 52px;
+  padding: 0;
   border: 1px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--surface);
-  color: var(--ink);
-  font-weight: 750;
-  text-decoration: none;
 }
-.contact-channel:hover { background: #edf9bd; text-decoration: underline; }
+.contact-channel:not(:disabled):hover { background: #edf9bd; }
+.contact-channel:disabled { opacity: 1; cursor: default; }
 .channel-icon {
   flex: 0 0 26px;
   height: 26px;
