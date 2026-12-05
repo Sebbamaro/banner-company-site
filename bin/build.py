@@ -66,10 +66,16 @@ def gallery():
 footer_services=''.join(f'<li><a href="/uslugi/#{e(service["slug"])}">{e(service.get("nav_title",service["title"]))}</a></li>' for service in c['services'])
 footer_pages=([('/raboty/','Примеры работ')] if works else [])+([('/#otzyvy','Отзывы')] if reviews['reviews'] else [])+[('/kontakty/','Контакты')]
 footer_pages_html=''.join(f'<li><a href="{href}">{label}</a></li>' for href,label in footer_pages)
+footer_phone=(f'<a class="footer-phone" href="tel:{phone_link}" data-goal="phone_click">{e(c["phone"])} <span class="arrow-icon" aria-hidden="true"></span></a>'
+              if phone_link else f'<span class="footer-phone">{e(c["phone"])}</span>' if c['phone'] else '')
+footer_email=f'<a class="footer-email" href="mailto:{e(c["email"])}">{e(c["email"])}</a>' if c['email'] else ''
+footer_location=''.join(f'<p>{e(value)}</p>' for value in (c['address'],c['hours']) if value)
 footer=(f'<footer class="site-footer"><div class="wrap"><div class="footer-grid">'
-        f'<div class="footer-brand"><a class="brand" href="/">{e(c["name"])}</a><p>Наружная реклама в Нижнем Новгороде</p></div>'
-        f'<nav class="footer-nav" aria-label="Услуги в подвале сайта"><h2>Услуги</h2><ul>{footer_services}</ul></nav>'
-        f'<nav class="footer-nav" aria-label="Разделы в подвале сайта"><h2>Компания</h2><ul>{footer_pages_html}</ul></nav></div>'
+        f'<div class="footer-brand"><a class="brand" href="/">{e(c["name"])}</a><p>Наружная реклама<br>в Нижнем Новгороде</p></div>'
+        f'<div class="footer-contact"><h2>Связаться с нами</h2>{footer_phone}{footer_email}'
+        f'<div class="footer-location">{footer_location}</div></div>'
+        f'<nav class="footer-nav" aria-label="Навигация в подвале сайта"><div><h2>Услуги</h2><ul>{footer_services}</ul></div>'
+        f'<div><h2>Компания</h2><ul>{footer_pages_html}</ul></div></nav></div>'
         '<div class="footer-bottom"><div class="footer-legal"><a href="/politika/">Политика обработки данных</a><a href="/soglasie/">Согласие</a></div>'
         '<a class="footer-top" href="#top">Наверх <span aria-hidden="true">↑</span></a></div></div></footer>')
 def page(path,title,description,body,noindex=False):
