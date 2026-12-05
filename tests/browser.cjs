@@ -8,7 +8,7 @@ for(const width of [360,768,1440]){
  await page.keyboard.press('Tab');assert(await page.evaluate(()=>document.activeElement.classList.contains('skip')));
  assert.equal(await page.locator('h1').count(),1);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));checks++;
  assert.equal(await page.locator('a[href="/raboty/"]').count(),0);
- for(const url of ['/izgotovlenie-bannerov/','/montazh-bannerov/','/kontakty/','/politika/','/soglasie/']){await page.goto('http://localhost:8080'+url);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));checks++;}
+ for(const url of ['/izgotovlenie-bannerov/','/montazh-bannerov/','/kontakty/','/politika/']){await page.goto('http://localhost:8080'+url);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));checks++;}
  await page.goto('http://localhost:8080/');
  await page.locator('[name=phone]').fill('123');await page.locator('[name=consent]').check();await page.locator('button[type=submit]').click();assert.equal(await page.locator('[name=phone]').evaluate(el=>el.validity.valid),false);
  await page.locator('[name=phone]').fill('8 (999) 123-45-67');await page.locator('[name=comment]').fill('Тестовый комментарий');await page.locator('button[type=submit]').click();await page.getByRole('status').filter({hasText:'Тестовая отправка'}).waitFor();assert.equal(await page.locator('[name=comment]').inputValue(),'Тестовый комментарий');checks++;

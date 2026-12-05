@@ -33,7 +33,7 @@ contact_rows=[
  ('location', 'Адрес', e(c['address'] or c['city'])),
  ('hours', 'График работы', e(c['hours'])),
 ]
-callback_form='''<form class="wrap contact-form" id="callback" method="post" action="/api/callback.php" aria-labelledby="callback-title" tabindex="-1"><h3 id="callback-title">Оставить заявку</h3><p>Укажите телефон для связи. Если знаете примерные размеры и место установки, добавьте их в описание. Перезвоним в рабочее время.</p><label class="field">Имя <span class="muted">· необязательно</span><input name="name" maxlength="100" autocomplete="given-name" aria-describedby="name-error"><span class="error" id="name-error" data-error="name"></span></label><label class="field">Телефон<input name="phone" type="tel" required maxlength="40" autocomplete="tel" placeholder="+7 (___) ___-__-__" aria-describedby="phone-error"><span class="error" id="phone-error" data-error="phone"></span></label><label class="field">Что нужно изготовить? <span class="muted">· необязательно</span><textarea name="comment" maxlength="1000" rows="4" aria-describedby="comment-error"></textarea><span class="error" id="comment-error" data-error="comment"></span></label><label class="hp" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label><label class="check"><input type="checkbox" name="consent" required aria-describedby="consent-error"><span>Я даю <a href="/soglasie/">согласие на обработку персональных данных</a>. <a href="/politika/">Политика обработки</a>.</span></label><p class="error" id="consent-error" data-error="consent"></p><button type="submit">Отправить заявку</button><p class="status" role="status" aria-live="polite"></p></form>'''
+callback_form='''<form class="wrap contact-form" id="callback" method="post" action="/api/callback.php" aria-labelledby="callback-title" tabindex="-1"><h3 id="callback-title">Оставить заявку</h3><p>Укажите телефон для связи. Если знаете примерные размеры и место установки, добавьте их в описание. Перезвоним в рабочее время.</p><label class="field">Имя <span class="muted">· необязательно</span><input name="name" maxlength="100" autocomplete="given-name" aria-describedby="name-error"><span class="error" id="name-error" data-error="name"></span></label><label class="field">Телефон<input name="phone" type="tel" required maxlength="40" autocomplete="tel" placeholder="+7 (___) ___-__-__" aria-describedby="phone-error"><span class="error" id="phone-error" data-error="phone"></span></label><label class="field">Что нужно изготовить? <span class="muted">· необязательно</span><textarea name="comment" maxlength="1000" rows="4" aria-describedby="comment-error"></textarea><span class="error" id="comment-error" data-error="comment"></span></label><label class="hp" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label><label class="check"><input type="checkbox" name="consent" required aria-describedby="consent-error"><span>Соглашаюсь на обработку данных из формы для обратной связи и обсуждения заказа. <a href="/politika/">Политика обработки данных</a>.</span></label><p class="error" id="consent-error" data-error="consent"></p><button type="submit">Отправить заявку</button><p class="status" role="status" aria-live="polite"></p></form>'''
 if phone_link:
  callback_form=callback_form.replace('</form>',f'<p>Если отправка недоступна, <a href="tel:{phone_link}" data-goal="phone_click">позвоните нам</a>.</p></form>')
 def contact_section(heading, description, *, page_heading=False, extra=''):
@@ -63,20 +63,36 @@ def gallery():
    imgs+=f'<img src="{e(path)}" alt="{e(im["alt"])}" width="{int(im["width"])}" height="{int(im["height"])}" loading="lazy" decoding="async">'
   out+=f'<article class="card gallery">{imgs}<h3>{e(w["title"])}</h3><p>{e(w["description"])}</p></article>'
  return '<div class="grid">'+out+'</div>'
+channel_links=[]
+for icon,label,url,hostname in (
+ ('max','MAX',c.get('max',''),'max.ru'),
+ ('telegram','Telegram',c['telegram'],'t.me'),
+ ('avito','Авито',c.get('avito',''),'www.avito.ru'),
+):
+ parsed=urlparse(url)
+ glyph=f'<img class="channel-icon" src="/assets/contact-{icon}.png" width="30" height="30" alt="">'
+ if parsed.scheme=='https' and parsed.netloc==hostname and parsed.path.strip('/'):
+  channel_links.append(f'<a class="contact-channel" href="{e(url)}" aria-label="{label}">{glyph}</a>')
+ else:
+  channel_links.append(f'<button class="contact-channel" type="button" aria-label="{label}" disabled>{glyph}</button>')
+channels='<div class="contact-channels" role="group" aria-label="Мессенджеры и Авито">' + ''.join(channel_links) + '</div>'
 footer_services=''.join(f'<li><a href="/uslugi/#{e(service["slug"])}">{e(service.get("nav_title",service["title"]))}</a></li>' for service in c['services'])
 footer_pages=([('/raboty/','Примеры работ')] if works else [])+([('/#otzyvy','Отзывы')] if reviews['reviews'] else [])+[('/kontakty/','Контакты')]
 footer_pages_html=''.join(f'<li><a href="{href}">{label}</a></li>' for href,label in footer_pages)
-footer_phone=(f'<a class="footer-phone" href="tel:{phone_link}" data-goal="phone_click">{e(c["phone"])} <span class="arrow-icon" aria-hidden="true"></span></a>'
-              if phone_link else f'<span class="footer-phone">{e(c["phone"])}</span>' if c['phone'] else '')
-footer_email=f'<a class="footer-email" href="mailto:{e(c["email"])}">{e(c["email"])}</a>' if c['email'] else ''
-footer_location=''.join(f'<p>{e(value)}</p>' for value in (c['address'],c['hours']) if value)
+footer_rows=contact_rows.copy()
+if c['email']:
+ email=e(c['email'])
+ footer_rows.insert(1, ('mail','Почта',f'<a href="mailto:{email}">{email}</a>'))
+footer_details=''.join(
+ f'<li class="footer-detail footer-{icon}"><span class="footer-detail-icon" aria-hidden="true"></span>{value}</li>'
+ for icon,_,value in footer_rows if value
+)
 footer=(f'<footer class="site-footer"><div class="wrap"><div class="footer-grid">'
         f'<div class="footer-brand"><a class="brand" href="/">{e(c["name"])}</a><p>Наружная реклама<br>в Нижнем Новгороде</p></div>'
-        f'<div class="footer-contact"><h2>Связаться с нами</h2>{footer_phone}{footer_email}'
-        f'<div class="footer-location">{footer_location}</div></div>'
+        f'<div class="footer-contact"><h2>Связаться с нами</h2><ul class="footer-details">{footer_details}</ul>{channels}</div>'
         f'<nav class="footer-nav" aria-label="Навигация в подвале сайта"><div><h2>Услуги</h2><ul>{footer_services}</ul></div>'
         f'<div><h2>Компания</h2><ul>{footer_pages_html}</ul></div></nav></div>'
-        '<div class="footer-bottom"><div class="footer-legal"><a href="/politika/">Политика обработки данных</a><a href="/soglasie/">Согласие</a></div>'
+        '<div class="footer-bottom"><div class="footer-legal"><a href="/politika/">Политика обработки данных</a></div>'
         '<a class="footer-top" href="#top">Наверх <span aria-hidden="true">↑</span></a></div></div></footer>')
 def page(path,title,description,body,noindex=False):
  canonical=f'<link rel="canonical" href="{e(domain+path)}"><meta property="og:url" content="{e(domain+path)}">' if domain else ''
@@ -175,19 +191,7 @@ service_index=''.join(f'<a href="#{e(s["slug"])}">{e(s.get("nav_title",s["title"
 page('/uslugi/','Услуги','Вывески, световые короба, штендеры, баннеры и монтаж наружной рекламы в Нижнем Новгороде.',
      f'<div class="wrap section"><h1>Услуги</h1><nav class="service-index" aria-label="Услуги на странице">{service_index}</nav>'
      f'<div class="grid service-details">{"".join(service_details)}</div></div>'+form)
-channel_links=[]
-for icon,label,url,hostname in (
- ('max','MAX',c.get('max',''),'max.ru'),
- ('telegram','Telegram',c['telegram'],'t.me'),
- ('avito','Авито',c.get('avito',''),'www.avito.ru'),
-):
- parsed=urlparse(url)
- glyph=f'<img class="channel-icon" src="/assets/contact-{icon}.png" width="30" height="30" alt="">'
- if parsed.scheme=='https' and parsed.netloc==hostname and parsed.path.strip('/'):
-  channel_links.append(f'<a class="contact-channel" href="{e(url)}" aria-label="{label}">{glyph}</a>')
- else:
-  channel_links.append(f'<button class="contact-channel" type="button" aria-label="{label}" disabled>{glyph}</button>')
-channels='<div class="contact-channels" role="group" aria-label="Мессенджеры и Авито">' + ''.join(channel_links) + '</div>'
+
 details=f'<div class="wrap legal"><h2>Реквизиты</h2><p>{e(c["details"])}</p></div>' if c['details'] else ''
 contact_page=contact_section('Контакты ReStart',
     'Обсудим вывеску, баннер или монтаж. Для расчёта пригодятся фото места установки, примерные размеры и текст или логотип.',
@@ -232,19 +236,10 @@ policy=f'''<div class="wrap legal">
 <p>Утверждённая редакция будет доступна на этой странице.</p>
 </div>'''
 page('/politika/',policy_title,'Проект политики обработки персональных данных сайта ReStart.',policy,True)
-title='Согласие на обработку персональных данных'
-content='''<p>Я добровольно даю оператору DETAILS, адрес ADDRESS, согласие на обработку указанных мною имени, телефона и комментария, а также страницы отправки, рекламных меток и сведений о согласии для обратной связи и обсуждения заказа.</p><p>Разрешённые действия: сбор, запись, хранение, использование для связи, уточнение и удаление с применением средств автоматизации. Сведения о получателях данных и условиях обработки оператор укажет перед запуском формы.</p><p>Срок действия согласия оператор определит перед запуском формы. Отозвать согласие можно обращением на EMAIL. Порядок прекращения обработки и удаления определяется применимыми требованиями и иными законными основаниями.</p>'''
-notice=f'<p class="notice">Проект документа. Версия: {e(c["consentVersion"])}</p>'
-if not c['details'] or not c['email']:
- notice=''
- content='<p>На этой версии сайта форма заявки недоступна. Документ будет опубликован перед запуском онлайн-заявок.</p>'+contacts()
-else:
- content=content.replace('DETAILS',e(c['details'])).replace('ADDRESS',e(c['address'])).replace('EMAIL',e(c['email']))
-page('/soglasie/',title,title+' — проект документа для заполнения оператором.',f'<div class="wrap legal"><h1>{title}</h1>{notice}{content}</div>')
 if works:page('/raboty/','Примеры работ','Фотографии вывесок и других рекламных конструкций ReStart.','<div class="wrap section"><h1>Примеры работ</h1><p class="lead">Посмотрите, как выглядят световые вывески, объёмные буквы и рекламные таблички ReStart.</p>'+gallery()+'</div>')
 elif (P/'raboty/index.html').exists():(P/'raboty/index.html').unlink()
 page('/404.html','Страница не найдена','Запрошенная страница не найдена.','<div class="wrap legal"><h1>Страница не найдена</h1><a class="button" href="/">На главную</a></div>',True)
-paths=[u for u,t in nav]+service_paths+['/politika/','/soglasie/']
+paths=[u for u,t in nav]+service_paths+['/politika/']
 (P/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+(''.join('<url><loc>'+e(domain+p)+'</loc></url>' for p in paths) if domain else '')+'</urlset>')
 (P/'robots.txt').write_text('User-agent: *\n'+('Allow: /\nDisallow: /api/\nSitemap: '+domain+'/sitemap.xml\n' if domain else 'Disallow: /\n'))
 print('Static pages generated; '+('domain configured' if domain else 'indexing disabled until domain is configured'))

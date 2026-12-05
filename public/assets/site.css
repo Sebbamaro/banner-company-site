@@ -395,22 +395,42 @@ details p, details ul { max-width: 72ch; color: var(--muted); }
 .footer-nav a { padding-block: 4px; }
 .footer-contact {
   grid-area: contact;
-  display: grid;
-  justify-items: start;
-  gap: 5px;
-  padding: clamp(18px, 2.4vw, 33px);
+  justify-self: end;
+  width: min(100%, 400px);
+  padding: clamp(14px, 1.4vw, 20px);
   border-radius: var(--radius);
   background: var(--accent);
   color: var(--ink);
   overflow-wrap: anywhere;
 }
-.footer-contact h2 { margin-bottom: 2px; }
-.footer-phone { font-size: clamp(19px, 2.1vw, 31px); font-weight: 800; letter-spacing: -.025em; }
-.footer-email { font-weight: 700; }
-.footer-phone .arrow-icon { margin-inline-start: 7px; }
-.footer-location { width: 100%; margin-top: 9px; padding-top: 10px; border-top: 1px solid #5b6d2d; }
-.footer-location p { margin: 0; }
-.footer-location p + p { margin-top: 2px; }
+.footer-contact h2 { margin-bottom: 8px; }
+.footer-details { display: grid; gap: 4px; list-style: none; padding: 0; margin: 0; }
+.footer-detail { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: start; gap: 8px; }
+.footer-phone, .footer-mail { font-weight: 750; }
+.footer-detail-icon {
+  width: 24px;
+  height: 24px;
+  border: 4px solid var(--dark);
+  border-radius: 6px;
+  background: var(--dark) url("contact-icons.png") no-repeat;
+  background-size: 48px 16px;
+  background-clip: padding-box;
+}
+.footer-location .footer-detail-icon { background-position: -16px 0; }
+.footer-hours .footer-detail-icon { background-position: -32px 0; }
+.footer-mail .footer-detail-icon {
+  display: grid;
+  place-items: center;
+  background-image: none;
+  color: var(--accent);
+  font-weight: 750;
+  line-height: 1;
+}
+.footer-mail .footer-detail-icon::before { content: "@"; }
+.footer-contact .contact-channels { margin-top: 9px; padding-top: 9px; border-color: #839a42; }
+.footer-contact .contact-channel { width: 44px; min-height: 44px; border-color: var(--dark); background: var(--dark); }
+.footer-contact .contact-channel:not(:disabled):hover { background: #385648; }
+.footer-contact .channel-icon { width: 24px; height: 24px; }
 .footer-bottom {
   display: flex;
   flex-wrap: wrap;
