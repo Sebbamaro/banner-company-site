@@ -286,10 +286,10 @@ details p, details ul { max-width: 72ch; color: var(--muted); }
 .contact-copy p { margin: 0 0 22px; max-width: 48ch; font-size: clamp(16px, 1.2vw, 20px); }
 .contact-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .contact-actions .button { min-height: 48px; }
-.contact-actions .contact-call { gap: 8px; color: var(--paper); background: var(--dark); border: 1px solid var(--dark); }
-.contact-actions .contact-call:hover { background: #2b493a; }
-.contact-actions .contact-email { background: transparent; border: 1px solid var(--ink); }
-.contact-actions .contact-email:hover { background: #edf9bd; }
+.contact-actions .contact-request { gap: 8px; color: var(--paper); background: var(--dark); border: 1px solid var(--dark); }
+.contact-actions .contact-request:hover { background: #2b493a; }
+.contact-actions .contact-call, .contact-actions .contact-email { background: transparent; border: 1px solid var(--ink); }
+.contact-actions .contact-call:hover, .contact-actions .contact-email:hover { background: #edf9bd; }
 .contact-info {
   margin: 0;
   padding: clamp(18px, 2.5vw, 32px);
@@ -323,7 +323,17 @@ details p, details ul { max-width: 72ch; color: var(--muted); }
 .contact-info dd { margin: 2px 0 0; font-weight: 650; }
 .contact-info a { font-size: clamp(17px, 1.6vw, 25px); }
 .contact-info a:hover { color: var(--accent); }
-.contact-form { width: min(680px, calc(100% - 32px)); margin-top: 32px; }
+.contact-form {
+  width: min(700px, calc(100% - 32px));
+  margin-top: 24px;
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  scroll-margin-block-start: 20px;
+}
+.contact-form h3 { margin-bottom: 10px; font-size: clamp(24px, 3vw, 34px); }
+.contact-form > p:first-of-type { margin: 0 0 20px; color: var(--muted); }
 .contact-list { overflow-wrap: anywhere; }
 .contact-list p { margin: 6px 0; }
 .contact-list a { font-weight: 700; }
@@ -489,3 +499,38 @@ nav a[aria-current="page"] { font-weight: 750; text-decoration: underline; }
 .service-detail:first-child { grid-column: 1 / -1; }
 .service-detail h2 { font-size: clamp(26px, 3vw, 36px); }
 .service-detail h3 { margin: 20px 0 8px; font-size: 20px; }
+
+.contact-page .contact-copy h1 {
+  margin-bottom: .28em;
+  font-size: clamp(38px, 5vw, 79px);
+  text-wrap: wrap;
+}
+.contact-page .contact-copy p { margin-bottom: 24px; }
+.contact-channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.contact-channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 6px 12px 6px 9px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 750;
+  text-decoration: none;
+}
+.contact-channel:hover { background: #edf9bd; text-decoration: underline; }
+.channel-icon {
+  flex: 0 0 26px;
+  height: 26px;
+  background: url("contact-channels.png") no-repeat;
+  background-size: 78px 26px;
+}
+.channel-telegram { background-position: -26px 0; }
+.channel-avito { background-position: -52px 0; }

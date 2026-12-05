@@ -22,9 +22,9 @@ def contacts():
  return '<div class="contact-list">'+''.join(f'<p>{row}</p>' for row in rows if row)+tg_html+'</div>'
 service_paths=['/'+service['slug']+'/' for service in c['services']]
 nav=[('/', 'Главная'),('/uslugi/','Услуги')]+([('/raboty/','Примеры работ')] if works else [])+[('/kontakty/','Контакты')]
-contact_actions=[]
+contact_actions=['<a class="button contact-request" href="#callback">Оставить заявку <span class="arrow-icon" aria-hidden="true"></span></a>']
 if phone_link:
- contact_actions.append(f'<a class="button contact-call" href="tel:{phone_link}" data-goal="phone_click">Позвонить <span class="arrow-icon" aria-hidden="true"></span></a>')
+ contact_actions.append(f'<a class="button contact-call" href="tel:{phone_link}" data-goal="phone_click">Позвонить</a>')
 if c['email']:
  contact_actions.append(f'<a class="button contact-email" href="mailto:{e(c["email"])}">Написать на почту</a>')
 contact_rows=[
@@ -33,13 +33,19 @@ contact_rows=[
  ('hours', 'График работы', e(c['hours'])),
 ]
 contact_info=''.join(f'<div class="contact-{icon}"><dt>{label}</dt><dd>{value}</dd></div>' for icon,label,value in contact_rows if value)
-form=(f'<section class="section contact-section" id="zayavka"><div class="wrap contact-panel">'
-      f'<div class="contact-copy"><h2>Обсудим ваш заказ</h2>'
-      '<p>Пришлите фото места установки, примерные размеры и текст или логотип. Подскажем, что подойдёт для вашего объекта, и рассчитаем стоимость.</p>'
-      f'<div class="contact-actions">{"".join(contact_actions)}</div></div><dl class="contact-info">{contact_info}</dl></div>'
-      '''<form class="wrap contact-form" id="callback"><h3>Заказать обратный звонок</h3><p>Оставьте номер телефона. Заявки принимаем круглосуточно, перезваниваем в рабочее время.</p><label class="field">Имя <span class="muted">· необязательно</span><input name="name" maxlength="100" autocomplete="given-name" aria-describedby="name-error"><span class="error" id="name-error" data-error="name"></span></label><label class="field">Телефон<input name="phone" type="tel" required maxlength="40" autocomplete="tel" placeholder="+7 (___) ___-__-__" aria-describedby="phone-error"><span class="error" id="phone-error" data-error="phone"></span></label><label class="field">Что нужно изготовить? <span class="muted">· необязательно</span><textarea name="comment" maxlength="1000" rows="4" aria-describedby="comment-error"></textarea><span class="error" id="comment-error" data-error="comment"></span></label><label class="hp" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label><label class="check"><input type="checkbox" name="consent" required aria-describedby="consent-error"><span>Я даю <a href="/soglasie/">согласие на обработку персональных данных</a>. <a href="/politika/">Политика обработки</a>.</span></label><p class="error" id="consent-error" data-error="consent"></p><button type="submit">Заказать звонок</button><p class="status" role="status" aria-live="polite"></p></form></section>''')
+callback_form='''<form class="wrap contact-form" id="callback" method="post" action="/api/callback.php" aria-labelledby="callback-title" tabindex="-1"><h3 id="callback-title">Оставить заявку</h3><p>Укажите телефон для связи. Если знаете примерные размеры и место установки, добавьте их в описание. Перезвоним в рабочее время.</p><label class="field">Имя <span class="muted">· необязательно</span><input name="name" maxlength="100" autocomplete="given-name" aria-describedby="name-error"><span class="error" id="name-error" data-error="name"></span></label><label class="field">Телефон<input name="phone" type="tel" required maxlength="40" autocomplete="tel" placeholder="+7 (___) ___-__-__" aria-describedby="phone-error"><span class="error" id="phone-error" data-error="phone"></span></label><label class="field">Что нужно изготовить? <span class="muted">· необязательно</span><textarea name="comment" maxlength="1000" rows="4" aria-describedby="comment-error"></textarea><span class="error" id="comment-error" data-error="comment"></span></label><label class="hp" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label><label class="check"><input type="checkbox" name="consent" required aria-describedby="consent-error"><span>Я даю <a href="/soglasie/">согласие на обработку персональных данных</a>. <a href="/politika/">Политика обработки</a>.</span></label><p class="error" id="consent-error" data-error="consent"></p><button type="submit">Отправить заявку</button><p class="status" role="status" aria-live="polite"></p></form>'''
 if phone_link:
- form=form.replace('</form>',f'<p>Если отправка недоступна, <a href="tel:{phone_link}" data-goal="phone_click">позвоните нам</a>.</p></form>')
+ callback_form=callback_form.replace('</form>',f'<p>Если отправка недоступна, <a href="tel:{phone_link}" data-goal="phone_click">позвоните нам</a>.</p></form>')
+def contact_section(heading, description, *, page_heading=False, extra=''):
+ tag='h1' if page_heading else 'h2'
+ section_class=' contact-page' if page_heading else ''
+ return (f'<section class="section contact-section{section_class}" id="zayavka"><div class="wrap contact-panel">'
+         f'<div class="contact-copy"><{tag}>{e(heading)}</{tag}><p>{e(description)}</p>'
+         f'<div class="contact-actions">{"".join(contact_actions)}</div>{extra}</div>'
+         f'<dl class="contact-info">{contact_info}</dl></div>{callback_form}</section>')
+
+form=contact_section('Обсудим ваш заказ',
+                     'Расскажите, что нужно изготовить и где будет размещена реклама. Подскажем, что подойдёт для вашего объекта, и рассчитаем стоимость.')
 def gallery():
  out=''
  for w in works:
@@ -156,16 +162,69 @@ service_index=''.join(f'<a href="#{e(s["slug"])}">{e(s.get("nav_title",s["title"
 page('/uslugi/','Услуги','Вывески, световые короба, штендеры, баннеры и монтаж наружной рекламы в Нижнем Новгороде.',
      f'<div class="wrap section"><h1>Услуги</h1><nav class="service-index" aria-label="Услуги на странице">{service_index}</nav>'
      f'<div class="grid service-details">{"".join(service_details)}</div></div>'+form)
-details=f'<h2>Реквизиты</h2><p>{e(c["details"])}</p>' if c['details'] else ''
-page('/kontakty/','Контакты','Телефон, адрес и график работы ReStart в Нижнем Новгороде.',f'<div class="wrap legal"><h1>Контакты ReStart</h1><p class="lead">Позвоните или напишите на почту, чтобы обсудить заказ. Для расчёта пришлите фото места установки, примерные размеры и текст или логотип.</p>{contacts()}{details}</div>'+form)
-for slug,title,content in [('politika','Политика обработки персональных данных','''<h2>Оператор и цели</h2><p>Оператор: DETAILS. Адрес: ADDRESS. Контакт для обращений: EMAIL. Данные обрабатываются для обратного звонка, обсуждения и исполнения заказа.</p><h2>Состав данных и операции</h2><p>Имя (при указании), телефон, комментарий, страница и рекламные метки, время и версия согласия. Операции: сбор, запись, хранение, использование для связи, удаление. Технический ограничитель частоты использует временный хеш сетевого адреса.</p><h2>Хранение и получатели</h2><p>До утверждения политики оператор укажет место размещения базы, срок хранения и перечень сервисов, которым поручена обработка данных. В технических уведомлениях Telegram предусмотрены номер заявки и статус письма.</p><h2>Права и обращения</h2><p>Для доступа, уточнения, удаления данных или отзыва согласия обратитесь к оператору по указанному контакту. Оператор рассматривает обращения в применимые законные сроки. После достижения цели данные удаляются, если нет иного законного основания хранения.</p>'''),('soglasie','Согласие на обработку персональных данных','''<p>Я добровольно даю оператору DETAILS, адрес ADDRESS, согласие на обработку указанных мною имени, телефона и комментария, а также страницы отправки, рекламных меток и сведений о согласии для обратной связи и обсуждения заказа.</p><p>Разрешённые действия: сбор, запись, хранение, использование для связи, уточнение и удаление с применением средств автоматизации. Сведения о получателях данных и условиях обработки оператор укажет перед запуском формы.</p><p>Срок действия согласия оператор определит перед запуском формы. Отозвать согласие можно обращением на EMAIL. Порядок прекращения обработки и удаления определяется применимыми требованиями и иными законными основаниями.</p>''')]:
- notice=f'<p class="notice">Проект документа. Версия: {e(c["consentVersion"])}</p>'
- if not c['details'] or not c['email']:
-  notice=''
-  content='<p>На этой версии сайта форма заявки недоступна. Документ будет опубликован перед запуском онлайн-заявок.</p>'+contacts()
- else:
-  content=content.replace('DETAILS',e(c['details'])).replace('ADDRESS',e(c['address'])).replace('EMAIL',e(c['email']))
- page('/'+slug+'/',title,title+' — проект документа для заполнения оператором.',f'<div class="wrap legal"><h1>{title}</h1>{notice}{content}</div>')
+channel_links=[]
+for icon,label,url,hostname in (
+ ('max','MAX',c.get('max',''),'max.ru'),
+ ('telegram','Telegram',c['telegram'],'t.me'),
+ ('avito','Авито',reviews['profile'],'www.avito.ru'),
+):
+ parsed=urlparse(url)
+ if parsed.scheme=='https' and parsed.netloc==hostname and parsed.path.strip('/'):
+  channel_links.append(f'<a class="contact-channel" href="{e(url)}"><span class="channel-icon channel-{icon}" aria-hidden="true"></span>{label}</a>')
+channels='<div class="contact-channels" aria-label="Другие способы связи">' + ''.join(channel_links) + '</div>' if channel_links else ''
+details=f'<div class="wrap legal"><h2>Реквизиты</h2><p>{e(c["details"])}</p></div>' if c['details'] else ''
+contact_page=contact_section('Контакты ReStart',
+    'Обсудим вывеску, баннер или монтаж. Для расчёта пригодятся фото места установки, примерные размеры и текст или логотип.',
+    page_heading=True, extra=channels)
+page('/kontakty/','Контакты','Телефон, адрес и график работы ReStart в Нижнем Новгороде.',contact_page+details)
+policy_title='Политика обработки персональных данных'
+policy_operator=e(c['details']) if c['details'] else 'Реквизиты оператора будут добавлены перед запуском онлайн-заявок.'
+policy_site=f'<p>Политика относится к сайту <a href="{e(domain)}">{e(domain)}</a>.</p>' if domain else ''
+policy_email=f'<a href="mailto:{e(c["email"])}">{e(c["email"])}</a>' if c['email'] else 'Контакт для обращений будет указан перед запуском формы.'
+analytics_configured=bool(re.fullmatch(r'[1-9]\d*',str(c['metrikaId'])))
+policy_analytics=(
+ 'Для статистики посещений подключена Яндекс Метрика. Параметры обработки данных этим сервисом подлежат уточнению в утверждённой редакции политики.'
+ if analytics_configured else 'В текущей сборке аналитика отключена. Форма заявки и переключение фотографий работают без установки собственных файлов cookie.'
+)
+policy=f'''<div class="wrap legal">
+<h1>{policy_title}</h1>
+<p class="notice">Проект политики ReStart. Окончательная редакция будет размещена перед запуском приёма заявок.</p>
+<h2>1. Общие положения</h2>
+<p>Политика описывает обработку персональных данных на сайте ReStart в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных». Оператором является лицо, которое определяет цели и порядок обработки данных.</p>
+<p>{policy_operator}</p>{policy_site}
+<h2>2. Какие данные обрабатываются</h2>
+<ul>
+<li>Телефон для обратной связи, имя и описание заказа, если посетитель указал их в форме.</li>
+<li>Путь страницы отправки и рекламные метки UTM, если они есть в адресе страницы.</li>
+<li>Дата и время подачи заявки, дата и время согласия, версия текста согласия.</li>
+</ul>
+<p>Для ограничения частоты отправки сервер использует временный хеш сетевого адреса. Указывайте в описании только сведения, нужные для расчёта и обсуждения заказа.</p>
+<h2>3. Цели и основания обработки</h2>
+<p>Данные нужны, чтобы связаться с посетителем, уточнить задачу, подготовить расчёт и обсудить условия заказа. Основание обработки заявки — согласие, которое посетитель даёт отдельно при отправке формы. Если стороны заключат договор, обработка данных для его исполнения регулируется отдельно.</p>
+<h2>4. Как обрабатываются и хранятся заявки</h2>
+<p>В рабочей версии сайта сервер принимает заявку и записывает её в базу. Данные используются для обратной связи и удаляются после достижения цели обработки или истечения установленного срока при отсутствии иных законных оснований для хранения. Для защиты данных предусмотрены ограничение доступа к базе и защищённое соединение.</p>
+<p>Точный срок хранения, место размещения базы и порядок удаления резервных копий будут указаны в утверждённой редакции.</p>
+<h2>5. Получатели данных</h2>
+<p>При подключении почтовых уведомлений сотрудник, отвечающий за заявки, получает письмо с контактами и описанием заказа. Если включены уведомления в Telegram, бот получает номер заявки и статус письма. Имена, телефоны и комментарии в эти сообщения не включаются.</p>
+<p>Хостинг, почтовый сервис и другие получатели, которым поручается обработка данных, будут указаны после выбора услуг для рабочей версии сайта.</p>
+<h2>6. Файлы cookie и аналитика</h2>
+<p>{policy_analytics}</p>
+<h2>7. Права и отзыв согласия</h2>
+<p>Посетитель может запросить сведения об обработке своих данных, потребовать их уточнения, блокирования или удаления в предусмотренных законом случаях, а также отозвать согласие. Действия оператора можно обжаловать в Роскомнадзоре или в суде.</p>
+<p>Для связи по вопросам работы сайта у ReStart есть почта {policy_email}. В теме письма можно указать «Вопрос об обработке персональных данных» или «Отзыв согласия».</p>
+<h2>8. Актуальная редакция</h2>
+<p>Утверждённая редакция будет доступна на этой странице.</p>
+</div>'''
+page('/politika/',policy_title,'Проект политики обработки персональных данных сайта ReStart.',policy,True)
+title='Согласие на обработку персональных данных'
+content='''<p>Я добровольно даю оператору DETAILS, адрес ADDRESS, согласие на обработку указанных мною имени, телефона и комментария, а также страницы отправки, рекламных меток и сведений о согласии для обратной связи и обсуждения заказа.</p><p>Разрешённые действия: сбор, запись, хранение, использование для связи, уточнение и удаление с применением средств автоматизации. Сведения о получателях данных и условиях обработки оператор укажет перед запуском формы.</p><p>Срок действия согласия оператор определит перед запуском формы. Отозвать согласие можно обращением на EMAIL. Порядок прекращения обработки и удаления определяется применимыми требованиями и иными законными основаниями.</p>'''
+notice=f'<p class="notice">Проект документа. Версия: {e(c["consentVersion"])}</p>'
+if not c['details'] or not c['email']:
+ notice=''
+ content='<p>На этой версии сайта форма заявки недоступна. Документ будет опубликован перед запуском онлайн-заявок.</p>'+contacts()
+else:
+ content=content.replace('DETAILS',e(c['details'])).replace('ADDRESS',e(c['address'])).replace('EMAIL',e(c['email']))
+page('/soglasie/',title,title+' — проект документа для заполнения оператором.',f'<div class="wrap legal"><h1>{title}</h1>{notice}{content}</div>')
 if works:page('/raboty/','Примеры работ','Фотографии вывесок и других рекламных конструкций ReStart.','<div class="wrap section"><h1>Примеры работ</h1><p class="lead">Посмотрите, как выглядят световые вывески, объёмные буквы и рекламные таблички ReStart.</p>'+gallery()+'</div>')
 elif (P/'raboty/index.html').exists():(P/'raboty/index.html').unlink()
 page('/404.html','Страница не найдена','Запрошенная страница не найдена.','<div class="wrap legal"><h1>Страница не найдена</h1><a class="button" href="/">На главную</a></div>',True)
