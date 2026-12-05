@@ -33,10 +33,13 @@ for source in (root / 'public').rglob('*'):
         content = content.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>')
         content = re.sub(r'(href|src)="/(?!/)', lambda m: m[1] + '="' + args.base, content)
         content = re.sub(r'<p class="order-instructions">[^<]*</p>', '<p>Для консультации и расчёта стоимости позвоните в рабочее время.</p>', content)
-        content = content.replace('<form id="callback">', '<div id="callback"><p class="notice">Это предпросмотр сайта. Форма отключена: заявки не сохраняются и уведомления не отправляются. Не вводите персональные данные.</p>')
-        content = content.replace('</form>', '</div>')
-        content = re.sub(r'<(input|textarea|button)\b', r'<\1 disabled', content)
-        content = content.replace('<main id="main">', '<main id="main"><div class="wrap"><p class="notice">Предпросмотр сайта · приём заявок отключён</p></div>')
+        content = re.sub(r'<form id="callback">.*?</form>', '', content, flags=re.S)
+        content = content.replace('class="wrap form-layout"', 'class="wrap"')
+        phone = re.search(r'href="(tel:\+7\d{10})"', content)
+        if phone:
+            content = re.sub(r'href="(?:' + re.escape(args.base) + r')?#zayavka"[^>]*>[^<]+</a>',
+                             f'href="{phone[1]}">Позвонить в ReStart</a>', content)
+        content = content.replace('<main id="main">', '<main id="main"><div class="wrap"><p class="notice">Предпросмотр сайта · консультации и расчёт по телефону</p></div>')
         target.write_text(content)
     else:
         shutil.copyfile(source, target)
