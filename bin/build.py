@@ -22,7 +22,8 @@ def contacts():
  return '<div class="contact-list">'+''.join(f'<p>{row}</p>' for row in rows if row)+tg_html+'</div>'
 service_paths=['/'+service['slug']+'/' for service in c['services']]
 nav=[('/', 'Главная'),('/uslugi/','Услуги')]+([('/raboty/','Примеры работ')] if works else [])+[('/kontakty/','Контакты')]
-contact_actions=['<a class="button contact-request" href="#callback">Оставить заявку <span class="arrow-icon" aria-hidden="true"></span></a>']
+contact_request='<a class="button contact-request" href="#callback">Оставить заявку <span class="arrow-icon" aria-hidden="true"></span></a>'
+contact_actions=[]
 if phone_link:
  contact_actions.append(f'<a class="button contact-call" href="tel:{phone_link}" data-goal="phone_click">Позвонить</a>')
 if c['email']:
@@ -39,7 +40,8 @@ if phone_link:
 def contact_section(heading, description, *, page_heading=False, extra=''):
  tag='h1' if page_heading else 'h2'
  section_class=' contact-page' if page_heading else ''
- actions=extra if page_heading else f'<div class="contact-actions">{"".join(contact_actions)}</div>'
+ request='' if page_heading else contact_request
+ actions=f'<div class="contact-actions">{request}{"".join(contact_actions)}</div>{extra}'
  return (f'<section class="section contact-section{section_class}" id="zayavka"><div class="wrap contact-panel">'
          f'<div class="contact-copy"><{tag}>{e(heading)}</{tag}><p>{e(description)}</p>'
          f'{actions}</div>'
@@ -170,7 +172,7 @@ for icon,label,url,hostname in (
  ('avito','Авито',c.get('avito',''),'www.avito.ru'),
 ):
  parsed=urlparse(url)
- glyph=f'<span class="channel-icon channel-{icon}" aria-hidden="true"></span>'
+ glyph=f'<img class="channel-icon" src="/assets/contact-{icon}.png" width="30" height="30" alt="">'
  if parsed.scheme=='https' and parsed.netloc==hostname and parsed.path.strip('/'):
   channel_links.append(f'<a class="contact-channel" href="{e(url)}" aria-label="{label}">{glyph}</a>')
  else:

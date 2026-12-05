@@ -524,11 +524,4 @@ nav a[aria-current="page"] { font-weight: 750; text-decoration: underline; }
 }
 .contact-channel:not(:disabled):hover { background: #edf9bd; }
 .contact-channel:disabled { opacity: 1; cursor: default; }
-.channel-icon {
-  flex: 0 0 26px;
-  height: 26px;
-  background: url("contact-channels.png") no-repeat;
-  background-size: 78px 26px;
-}
-.channel-telegram { background-position: -26px 0; }
-.channel-avito { background-position: -52px 0; }
+.channel-icon { display: block; width: 30px; height: 30px; object-fit: contain; }
