@@ -1,1 +1,132 @@
-[]
+[
+  {
+    "published": true,
+    "title": "«Мир конструкторов»",
+    "description": "Световая вывеска над входом в магазин.",
+    "images": [
+      {
+        "src": "/assets/images/work/mir-konstruktorov.webp",
+        "alt": "«Мир конструкторов». Световая вывеска над входом в магазин.",
+        "width": 1600,
+        "height": 1200
+      }
+    ]
+  },
+  {
+    "published": true,
+    "title": "Настольная табличка",
+    "description": "Табличка на подставке с QR-кодами.",
+    "images": [
+      {
+        "src": "/assets/images/work/nastolnaya-tablichka.webp",
+        "alt": "Настольная табличка. Табличка на подставке с QR-кодами.",
+        "width": 1200,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "published": true,
+    "title": "«Фаст Суши»",
+    "description": "Световая вывеска с логотипом на рабочем столе.",
+    "images": [
+      {
+        "src": "/assets/images/work/fast-sushi.webp",
+        "alt": "«Фаст Суши». Световая вывеска с логотипом на рабочем столе.",
+        "width": 1280,
+        "height": 960
+      }
+    ]
+  },
+  {
+    "published": true,
+    "title": "«Лайфмед»",
+    "description": "Вывеска медицинского центра на фасаде здания.",
+    "images": [
+      {
+        "src": "/assets/images/work/lifemed.webp",
+        "alt": "«Лайфмед». Вывеска медицинского центра на фасаде здания.",
+        "width": 1600,
+        "height": 1200
+      }
+    ]
+  },
+  {
+    "published": true,
+    "title": "«Открыто»",
+    "description": "Две световые таблички с надписью «Открыто».",
+    "images": [
+      {
+        "src": "/assets/images/work/otkryto.webp",
+        "alt": "«Открыто». Две световые таблички с надписью «Открыто».",
+        "width": 1600,
+        "height": 1200
+      }
+    ]
+  },
+  {
+    "published": true,
+    "title": "«Даймолл»",
+    "description": "Вывеска над входом в мебельный магазин.",
+    "images": [
+      {
+        "src": "/assets/images/work/daimoll.webp",
+        "alt": "«Даймолл». Вывеска над входом в мебельный магазин.",
+        "width": 1600,
+        "height": 827
+      }
+    ]
+  },
+  {
+    "published": true,
+    "title": "«Грин Лофт»",
+    "description": "Световая вывеска с зелёной подсветкой.",
+    "images": [
+      {
+        "src": "/assets/images/work/green-loft.webp",
+        "alt": "«Грин Лофт». Световая вывеска с зелёной подсветкой.",
+        "width": 1600,
+        "height": 1200
+      }
+    ]
+  },
+  {
+    "published": true,
+    "title": "«СпецСтрой»",
+    "description": "Объёмный логотип и надпись с подсветкой.",
+    "images": [
+      {
+        "src": "/assets/images/work/specstroy.webp",
+        "alt": "«СпецСтрой». Объёмный логотип и надпись с подсветкой.",
+        "width": 1600,
+        "height": 1200
+      }
+    ]
+  },
+  {
+    "published": true,
+    "title": "«Корм+»",
+    "description": "Объёмные буквы с подсветкой для магазина зоотоваров.",
+    "images": [
+      {
+        "src": "/assets/images/work/korm-plus.webp",
+        "alt": "«Корм+». Объёмные буквы с подсветкой для магазина зоотоваров.",
+        "width": 1600,
+        "height": 1200
+      }
+    ]
+  },
+  {
+    "published": true,
+    "title": "«Джаст Пицца»",
+    "description": "Фасадная вывеска с объёмными буквами и изображением пиццы.",
+    "images": [
+      {
+        "src": "/assets/images/work/just-pizza.webp",
+        "alt": "«Джаст Пицца». Фасадная вывеска с объёмными буквами и изображением пиццы.",
+        "width": 1584,
+        "height": 1188
+      }
+    ]
+  }
+]

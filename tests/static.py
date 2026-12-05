@@ -15,9 +15,15 @@ for f in P.rglob('*.html'):
    target=link.split('#')[0]
    assert not target or (P/target.lstrip('/')/'index.html').is_file(),(f,link)
 assert 'tel:' not in (P/'index.html').read_text()
-assert '/raboty/' not in (P/'index.html').read_text()
 original=(R/'config/portfolio.json').read_text()
+has_published_works=any(work.get('published') for work in json.loads(original))
+assert ('/raboty/' in (P/'index.html').read_text()) == has_published_works
+assert (P/'raboty/index.html').is_file() == has_published_works
 try:
+ (R/'config/portfolio.json').write_text('[]')
+ subprocess.run(['python3','bin/build.py'],cwd=R,check=True)
+ assert '/raboty/' not in (P/'index.html').read_text()
+ assert not (P/'raboty/index.html').exists()
  # Local fixture is removed in finally and never part of production output.
  fixture=P/'assets/images/work/test.svg';fixture.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"/>')
  (R/'config/portfolio.json').write_text(json.dumps([{'published':True,'title':'TEST','description':'TEST','images':[{'src':'/assets/images/work/test.svg','alt':'TEST','width':20,'height':20}]}]))
@@ -27,5 +33,5 @@ try:
 finally:
  (R/'config/portfolio.json').write_text(original);fixture.unlink(missing_ok=True)
  subprocess.run(['python3','bin/build.py'],cwd=R,check=True)
-assert not (P/'raboty/index.html').exists()
+assert (P/'raboty/index.html').is_file() == has_published_works
 print('Static pages, internal links and automatic portfolio toggle passed')
