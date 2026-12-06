@@ -3,7 +3,7 @@
 import hashlib
 import json, html, re
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 R=Path(__file__).resolve().parents[1]; P=R/'public'
 stylesheet_version=hashlib.sha256((P/'assets/site.css').read_bytes()).hexdigest()[:16]
 c=json.loads((R/'config/company.json').read_text()); works=[w for w in json.loads((R/'config/portfolio.json').read_text()) if w.get('published')]
@@ -196,7 +196,17 @@ details=f'<div class="wrap legal"><h2>Реквизиты</h2><p>{e(c["details"])
 contact_page=contact_section('Контакты ReStart',
     'Обсудим вывеску, баннер или монтаж. Для расчёта пригодятся фото места установки, примерные размеры и текст или логотип.',
     page_heading=True, extra=channels)
-page('/kontakty/','Контакты','Телефон, адрес и график работы ReStart в Нижнем Новгороде.',contact_page+details)
+contact_map=''
+if c.get('mapCoordinates') and c['address']:
+ lat,lon=c['mapCoordinates']
+ center=f'{lon},{lat}'
+ map_url='https://yandex.ru/map-widget/v1/?'+urlencode({'ll':center,'z':17,'pt':f'{center},pm2gnm'})
+ route_url='https://yandex.ru/maps/?'+urlencode({'rtext':f'~{lat},{lon}','rtt':'auto'})
+ contact_map=(f'<section class="section contact-map" id="karta"><div class="wrap"><div class="contact-map-head">'
+              f'<div><h2>Как добраться</h2><p>{e(c["address"])}</p></div>'
+              f'<a class="button" href="{e(route_url)}" target="_blank" rel="noopener noreferrer">Построить маршрут <span class="arrow-icon" aria-hidden="true"></span></a></div>'
+              f'<iframe src="{e(map_url)}" title="Яндекс Карты: {e(c["address"])}" loading="lazy" referrerpolicy="no-referrer"></iframe></div></section>')
+page('/kontakty/','Контакты','Телефон, адрес и график работы ReStart в Нижнем Новгороде.',contact_page+contact_map+details)
 policy_title='Политика обработки персональных данных'
 policy_operator=e(c['details']) if c['details'] else 'Реквизиты оператора будут добавлены перед запуском онлайн-заявок.'
 policy_site=f'<p>Политика относится к сайту <a href="{e(domain)}">{e(domain)}</a>.</p>' if domain else ''
@@ -229,6 +239,7 @@ policy=f'''<div class="wrap legal">
 <p>Хостинг, почтовый сервис и другие получатели, которым поручается обработка данных, будут указаны после выбора услуг для рабочей версии сайта.</p>
 <h2>6. Файлы cookie и аналитика</h2>
 <p>{policy_analytics}</p>
+{'<p>На странице контактов встроены Яндекс Карты. Виджет загружается с серверов Яндекса и может использовать собственные файлы cookie.</p>' if contact_map else ""}
 <h2>7. Права и отзыв согласия</h2>
 <p>Посетитель может запросить сведения об обработке своих данных, потребовать их уточнения, блокирования или удаления в предусмотренных законом случаях, а также отозвать согласие. Действия оператора можно обжаловать в Роскомнадзоре или в суде.</p>
 <p>Для связи по вопросам работы сайта у ReStart есть почта {policy_email}. В теме письма можно указать «Вопрос об обработке персональных данных» или «Отзыв согласия».</p>

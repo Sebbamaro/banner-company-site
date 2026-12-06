@@ -621,3 +621,24 @@ nav a[aria-current="page"] { font-weight: 750; text-decoration: underline; }
 .contact-channel:not(:disabled):hover { background: #385648; }
 .contact-channel:disabled { opacity: 1; cursor: default; }
 .channel-icon { display: block; width: 30px; height: 30px; object-fit: contain; }
+
+.contact-map { background: var(--paper); }
+.contact-map-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px 24px;
+  margin-bottom: 20px;
+}
+.contact-map-head h2 { margin-bottom: 6px; }
+.contact-map-head p { margin: 0; color: var(--muted); }
+.contact-map-head .button { gap: 8px; }
+.contact-map iframe {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 42vw, 460px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #e9eee4;
+}
