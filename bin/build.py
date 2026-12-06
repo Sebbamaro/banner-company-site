@@ -72,7 +72,7 @@ for icon,label,url,hostname in (
  parsed=urlparse(url)
  glyph=f'<img class="channel-icon" src="/assets/contact-{icon}.png" width="30" height="30" alt="">'
  if parsed.scheme=='https' and parsed.netloc==hostname and parsed.path.strip('/'):
-  channel_links.append(f'<a class="contact-channel" href="{e(url)}" aria-label="{label}">{glyph}</a>')
+  channel_links.append(f'<a class="contact-channel" href="{e(url)}" target="_blank" rel="noopener noreferrer" aria-label="{label}">{glyph}</a>')
  else:
   channel_links.append(f'<button class="contact-channel" type="button" aria-label="{label}" disabled>{glyph}</button>')
 channels='<div class="contact-channels" role="group" aria-label="Мессенджеры и Авито">' + ''.join(channel_links) + '</div>'
