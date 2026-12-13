@@ -42,6 +42,14 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$MODE" =~ ^(check|publish|rollback)$ ]]
+          if [[ "$MODE" == check && -z "$KNOWN" ]]; then
+            [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+            ssh-keyscan -T 12 -t ed25519 "$HOST" > "$RUNNER_TEMP/host.pub"
+            ssh-keygen -lf "$RUNNER_TEMP/host.pub"
+            cut -d' ' -f2- "$RUNNER_TEMP/host.pub"
+            echo "::error::Verify server identity and configure TIMEWEB_KNOWN_HOSTS before SSH login"
+            exit 1
+          fi
           [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && "$LOGIN" =~ ^[a-zA-Z0-9_]+$ && -n "$KEY" && -n "$KNOWN" ]]
           umask 077
           dir=$(mktemp -d)
