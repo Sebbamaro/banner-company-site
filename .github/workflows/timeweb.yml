@@ -1,0 +1,142 @@
+name: ReStart — Timeweb
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check — проверка, publish — публикация, rollback — откат последней публикации'
+        required: true
+        type: choice
+        default: check
+        options: [check, publish, rollback]
+permissions:
+  contents: read
+concurrency:
+  group: restart52-timeweb
+  cancel-in-progress: false
+jobs:
+  timeweb:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MODE: ${{ inputs.mode }}
+    steps:
+      - name: Prepare release
+        if: inputs.mode == 'publish'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch -q --depth=1 https://github.com/Sebbamaro/banner-company-site.git refs/heads/deploy/restart52-static
+          git log -1 --format=%H FETCH_HEAD
+          git checkout -q --detach FETCH_HEAD
+          git ls-files -z -- '*.html' assets 'favicon.*' robots.txt sitemap.xml |
+            tar -czf "$RUNNER_TEMP/release.tgz" --null -T -
+      - name: Timeweb via SSH
+        shell: bash
+        env:
+          HOST: ${{ secrets.TIMEWEB_HOST }}
+          LOGIN: ${{ secrets.TIMEWEB_USER }}
+          KEY: ${{ secrets.TIMEWEB_SSH_KEY }}
+          KNOWN: ${{ secrets.TIMEWEB_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ "$MODE" =~ ^(check|publish|rollback)$ ]]
+          [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && "$LOGIN" =~ ^[a-zA-Z0-9_]+$ && -n "$KEY" && -n "$KNOWN" ]]
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$KEY" > "$dir/key"
+          printf '%s\n' "$KNOWN" > "$dir/hosts"
+          cat > "$dir/deploy.py" <<'PY'
+          import os, sys, tarfile, tempfile, shutil, fcntl, re, json
+          from pathlib import Path
+          from datetime import datetime, timezone
+          
+          mode = sys.argv[1]
+          root = Path.home() / "public_html"
+          assert root.is_dir() and (root/"index.html").is_file()
+          assert "restart52.ru" in (root/"sitemap.xml").read_text()
+          assert os.access(root, os.W_OK)
+          print("Timeweb: restart52.ru OK", flush=True)
+          if mode == "check":
+              sys.exit(0)
+          assert mode in ("publish", "rollback")
+          os.umask(0o077)
+          storage = Path.home()/".restart52-backups"
+          storage.mkdir(exist_ok=True)
+          lock = (storage/"lock").open("a")
+          fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+          history = sorted(storage.glob("20*/ready"))
+          def target(name):
+              if not re.fullmatch(r'(?:[a-z0-9-]+/)?index\.html|404\.html|robots\.txt|sitemap\.xml|favicon\.(?:ico|svg|png)|assets/[a-zA-Z0-9_/-]+\.(?:js|css|jpg|jpeg|png|webp|svg|woff2)', name):
+                  raise ValueError(name)
+              path = root/name
+              assert path.resolve() == root.resolve()/name
+              return path
+          
+          def restore(folder):
+              for name in json.loads((folder/"manifest").read_text()):
+                  dest = target(name)
+                  old = folder/"files"/name
+                  if old.exists():
+                      shutil.copy2(old, dest)
+                  elif dest.exists():
+                      dest.unlink()
+          
+          if mode == "rollback":
+              if not history:
+                  sys.exit("No backup")
+              marker = history[-1]
+              restore(marker.parent)
+              marker.rename(marker.parent/"restored")
+              print("Restored", marker.parent.name)
+              sys.exit(0)
+          
+          with tempfile.TemporaryDirectory(dir=storage) as temp:
+              stage = Path(temp)
+              names = []
+              with tarfile.open(fileobj=sys.stdin.buffer, mode="r|gz") as archive:
+                  for member in archive:
+                      if not member.isfile():
+                          raise ValueError(member.name)
+                      target(member.name)
+                      names.append(member.name)
+                      out = stage/member.name
+                      out.parent.mkdir(parents=True, exist_ok=True)
+                      with out.open("wb") as stream:
+                          shutil.copyfileobj(archive.extractfile(member), stream)
+              assert {"index.html","robots.txt","sitemap.xml","assets/site.css","raboty/index.html"} <= set(names)
+              assert "https://restart52.ru/" in (stage/"sitemap.xml").read_text()
+              assert "Sitemap: https://restart52.ru/sitemap.xml" in (stage/"robots.txt").read_text()
+              assert 'href="https://restart52.ru/"' in (stage/"index.html").read_text()
+              names.sort(key=lambda name: (name.endswith(".html"),name=="index.html"))
+              snap = storage/datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
+              snap.mkdir()
+              for name in names:
+                  dest = target(name)
+                  if dest.exists():
+                      old = snap/"files"/name
+                      old.parent.mkdir(parents=True, exist_ok=True)
+                      shutil.copy2(dest, old)
+              (snap/"manifest").write_text(json.dumps(names))
+              (snap/"ready").touch()
+              print("Backup",snap.name,flush=True)
+              try:
+                  for name in names:
+                      dest = target(name)
+                      dest.parent.mkdir(parents=True,exist_ok=True)
+                      (stage/name).chmod(dest.stat().st_mode & 0o777 if dest.exists() else 0o644)
+                      os.replace(stage/name,dest)
+              except Exception:
+                  restore(snap)
+                  (snap/"ready").rename(snap/"restored")
+                  raise
+              print("Published",len(names),"files")
+          PY
+          payload=$(base64 -w0 "$dir/deploy.py")
+          source=/dev/null
+          if [[ "$MODE" == publish ]]; then source="$RUNNER_TEMP/release.tgz"; fi
+          ssh -T -i "$dir/key" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/hosts" "$LOGIN@$HOST" \
+            "python3 -c 'import base64;exec(base64.b64decode(\"$payload\"))' $MODE" < "$source"
